@@ -1,0 +1,46 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+
+async function readResponse(response) {
+  const contentType = response.headers.get('content-type') || ''
+  const responseBody = await response.text()
+  let payload
+
+  if (contentType.includes('application/json') && responseBody) {
+    try {
+      payload = JSON.parse(responseBody)
+    } catch {
+      throw new Error('The API returned invalid JSON.')
+    }
+  }
+
+  if (!response.ok) {
+    const detail = payload?.detail || responseBody.trim()
+    const message = Array.isArray(detail)
+      ? detail.map((issue) => issue.msg).join(', ')
+      : detail || `The API returned HTTP ${response.status}.`
+    const requestId = payload?.error_id || response.headers.get('x-request-id')
+
+    throw new Error(requestId ? `${message} (Request ID: ${requestId})` : message)
+  }
+
+  if (!payload) {
+    throw new Error('The API returned an unexpected response.')
+  }
+
+  return payload
+}
+
+export async function fetchApartments({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/apartments?limit=100`, { signal })
+  return readResponse(response)
+}
+
+export async function createApartment(apartment) {
+  const response = await fetch(`${API_BASE_URL}/apartments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(apartment),
+  })
+
+  return readResponse(response)
+}
