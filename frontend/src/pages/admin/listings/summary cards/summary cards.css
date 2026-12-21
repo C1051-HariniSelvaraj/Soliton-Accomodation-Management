@@ -1,0 +1,108 @@
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.overview-card {
+  display: grid;
+  min-height: 103px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 13px;
+  padding: 18px 19px;
+  border: 1px solid #e8ece6;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(31 51 39 / 2%);
+}
+
+.overview-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  grid-row: span 2;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.overview-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-green {
+  color: #668f50;
+  background: #eff7e8;
+}
+
+.icon-blue {
+  color: #5986a1;
+  background: #edf5f8;
+}
+
+.icon-amber {
+  color: #b28a47;
+  background: #faf4e8;
+}
+
+.overview-card p {
+  margin: 0 0 2px;
+  color: #78857d;
+  font-size: 11px;
+}
+
+.overview-card strong {
+  color: #26382d;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.overview-caption {
+  grid-column: 2;
+  margin-top: 4px;
+  color: #9aa49d;
+  font-size: 10px;
+}
+
+@media (max-width: 1150px) {
+  .overview-card {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 680px) {
+  .overview-grid {
+    gap: 8px;
+  }
+
+  .overview-card {
+    min-height: 91px;
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 6px;
+    padding: 11px;
+  }
+
+  .overview-icon {
+    display: none;
+  }
+
+  .overview-caption {
+    grid-column: auto;
+    margin: 0;
+    font-size: 8px;
+  }
+
+  .overview-card p {
+    font-size: 9px;
+  }
+
+  .overview-card strong {
+    font-size: 18px;
+  }
+}

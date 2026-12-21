@@ -8,7 +8,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import { fetchApartment } from '../../api/apartments.js'
+import { fetchApartment } from '../../../api/apartments.js'
 import './getalisting.css'
 
 function GetAListing({ apartmentId, onClose }) {
@@ -60,7 +60,15 @@ function GetAListing({ apartmentId, onClose }) {
       className="property-details-dialog"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
-          event.currentTarget.close()
+          const bounds = event.currentTarget.getBoundingClientRect()
+          const clickedOutside = event.clientX < bounds.left
+            || event.clientX > bounds.right
+            || event.clientY < bounds.top
+            || event.clientY > bounds.bottom
+
+          if (clickedOutside) {
+            event.currentTarget.close()
+          }
         }
       }}
       onClose={onClose}
@@ -108,8 +116,21 @@ function GetAListing({ apartmentId, onClose }) {
           <div className="property-details-summary">
             <p>
               <MapPin aria-hidden="true" />
-              <span>{apartment.address}, {apartment.city}</span>
+              <span>
+                {apartment.address ? `${apartment.address}, ` : ''}
+                {apartment.city}
+              </span>
             </p>
+            {apartment.google_maps_link && (
+              <a
+                className="property-map-link"
+                href={apartment.google_maps_link}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Open in Google Maps
+              </a>
+            )}
           </div>
 
           <dl className="property-details-grid">

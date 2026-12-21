@@ -1,4 +1,4 @@
-import Listings from './pages/admin/listings.jsx'
+import Listings from './pages/admin/listings/listings.jsx'
 
 function App() {
   return <Listings />

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, Plus, X } from 'lucide-react'
-import { createApartment } from '../../api/apartments.js'
-import MultiSelect from '../../components/multi-select/MultiSelect.jsx'
+import { createApartment } from '../../../api/apartments.js'
+import MultiSelect from '../../../components/multi-select/MultiSelect.jsx'
 import './createlistings.css'
 
 const createEmptyFlat = () => ({
@@ -11,7 +11,7 @@ const createEmptyFlat = () => ({
 
 const createEmptyForm = (createdBy = '') => ({
   name: '',
-  address: '',
+  googleMapsLink: '',
   city: '',
   amenities: [],
   roomInstructions: '',
@@ -45,7 +45,7 @@ function CreateListing({ onCreated }) {
     event.preventDefault()
     setFormError('')
 
-    if (!form.name.trim() || !form.address.trim() || !form.city.trim()) {
+    if (!form.name.trim() || !form.googleMapsLink.trim() || !form.city.trim()) {
       setFormError('Complete all required fields before saving.')
       return
     }
@@ -66,7 +66,7 @@ function CreateListing({ onCreated }) {
     try {
       const apartment = await createApartment({
         name: form.name.trim(),
-        address: form.address.trim(),
+        google_maps_link: form.googleMapsLink.trim(),
         city: form.city.trim(),
         amenities: form.amenities,
         room_instructions: form.roomInstructions.trim() || null,
@@ -104,7 +104,15 @@ function CreateListing({ onCreated }) {
         className="property-dialog"
         onClick={(event) => {
           if (event.target === event.currentTarget) {
-            event.currentTarget.close()
+            const bounds = event.currentTarget.getBoundingClientRect()
+            const clickedOutside = event.clientX < bounds.left
+              || event.clientX > bounds.right
+              || event.clientY < bounds.top
+              || event.clientY > bounds.bottom
+
+            if (clickedOutside) {
+              event.currentTarget.close()
+            }
           }
         }}
         ref={dialogRef}
@@ -144,16 +152,16 @@ function CreateListing({ onCreated }) {
             </div>
 
             <div className="field-group">
-              <label htmlFor="property-address">Street address</label>
+              <label htmlFor="property-google-maps-link">Google Maps link</label>
               <input
-                autoComplete="street-address"
-                id="property-address"
-                maxLength={500}
-                name="address"
+                autoComplete="url"
+                id="property-google-maps-link"
+                name="googleMapsLink"
                 onChange={handleChange}
-                placeholder="Building, street, area"
+                placeholder="Paste a Google Maps link"
                 required
-                value={form.address}
+                type="url"
+                value={form.googleMapsLink}
               />
             </div>
 

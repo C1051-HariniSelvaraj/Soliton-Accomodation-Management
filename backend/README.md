@@ -26,7 +26,7 @@ This creates the `apartments`, `flats`, and `rooms` tables. To check the current
 .\.venv\Scripts\alembic.exe -c alembic.ini current
 ```
 
-The latest migrations enforce case-insensitive apartment-name uniqueness and add selectable amenities and room instructions. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
+The latest migrations enforce case-insensitive apartment-name uniqueness, add selectable amenities and room instructions, normalize `CBE`/Coimbatore variants to `Coimbatore` and `BGLR`/Banglore variants to `Banglore`, and add a Google Maps link field. Existing street-address data is retained. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
 
 After applying migrations, start the API:
 

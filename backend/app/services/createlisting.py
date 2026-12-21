@@ -20,7 +20,9 @@ def create_apartment(db: Session, apartment_data: ApartmentCreate) -> Apartment:
     if existing_apartment_id is not None:
         raise DuplicateApartmentNameError("An apartment with this name already exists.")
 
-    apartment = Apartment(**apartment_data.model_dump(exclude={"flats"}))
+    apartment_values = apartment_data.model_dump(exclude={"flats"})
+    apartment_values["google_maps_link"] = str(apartment_data.google_maps_link)
+    apartment = Apartment(**apartment_values)
 
     for flat_index, flat_data in enumerate(apartment_data.flats or [], start=1):
         rooms = [

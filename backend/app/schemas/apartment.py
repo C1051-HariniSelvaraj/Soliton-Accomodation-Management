@@ -1,7 +1,14 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AnyHttpUrl,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.schemas.flat import FlatDetailRead
 
@@ -24,6 +31,18 @@ def _normalize_amenities(amenities: list[str]) -> list[str]:
     return normalized
 
 
+def _normalize_city(city: str | None) -> str | None:
+    if city is None:
+        return None
+
+    normalized = city.strip()
+    if normalized.casefold() in {"cbe", "coimbatore"}:
+        return "Coimbatore"
+    if normalized.casefold() in {"bglr", "banglore"}:
+        return "Banglore"
+    return normalized
+
+
 class ApartmentFlatCreate(BaseModel):
     twin_sharing_bedrooms: int = Field(ge=0)
     single_sharing_bedrooms: int = Field(ge=0)
@@ -37,13 +56,18 @@ class ApartmentFlatCreate(BaseModel):
 
 class ApartmentCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
-    address: str = Field(min_length=1, max_length=500)
+    google_maps_link: AnyHttpUrl
     city: str = Field(min_length=1, max_length=100)
     total_flats: int = Field(ge=0)
     amenities: list[str] = Field(default_factory=list, max_length=50)
     room_instructions: str | None = Field(default=None, max_length=5000)
     created_by: UUID | None = None
     flats: list[ApartmentFlatCreate] | None = None
+
+    @field_validator("city")
+    @classmethod
+    def canonicalize_city(cls, city: str) -> str:
+        return _normalize_city(city) or ""
 
     @field_validator("amenities")
     @classmethod
@@ -59,11 +83,16 @@ class ApartmentCreate(BaseModel):
 
 class ApartmentUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
-    address: str | None = Field(default=None, min_length=1, max_length=500)
+    google_maps_link: AnyHttpUrl | None = None
     city: str | None = Field(default=None, min_length=1, max_length=100)
     total_flats: int | None = Field(default=None, ge=0)
     amenities: list[str] | None = Field(default=None, max_length=50)
     room_instructions: str | None = Field(default=None, max_length=5000)
+
+    @field_validator("city")
+    @classmethod
+    def canonicalize_city(cls, city: str | None) -> str | None:
+        return _normalize_city(city)
 
     @field_validator("amenities")
     @classmethod
@@ -84,7 +113,8 @@ class ApartmentRead(BaseModel):
 
     id: UUID
     name: str
-    address: str
+    address: str | None
+    google_maps_link: AnyHttpUrl | None
     city: str
     total_flats: int
     amenities: list[str]
@@ -92,6 +122,11 @@ class ApartmentRead(BaseModel):
     created_by: UUID | None
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("city")
+    @classmethod
+    def canonicalize_city(cls, city: str) -> str:
+        return _normalize_city(city) or ""
 
 
 class ApartmentDetailRead(ApartmentRead):

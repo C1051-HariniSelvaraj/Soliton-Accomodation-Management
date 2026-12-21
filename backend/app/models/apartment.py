@@ -28,7 +28,8 @@ class Apartment(Base):
         default=uuid4,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    address: Mapped[str] = mapped_column(String(500), nullable=False)
+    address: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    google_maps_link: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     city: Mapped[str] = mapped_column(String(100), nullable=False)
     total_flats: Mapped[int] = mapped_column(nullable=False)
     amenities: Mapped[list[str]] = mapped_column(

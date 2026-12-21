@@ -17,6 +17,8 @@ def update_apartment_record(
         return None
 
     for field, value in apartment_data.model_dump(exclude_unset=True).items():
+        if field == "google_maps_link" and value is not None:
+            value = str(value)
         setattr(apartment, field, value)
 
     try:

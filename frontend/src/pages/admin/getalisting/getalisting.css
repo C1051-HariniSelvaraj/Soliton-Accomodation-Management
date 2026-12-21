@@ -104,6 +104,26 @@
   color: #94a38f;
 }
 
+.property-map-link {
+  display: inline-flex;
+  margin: 8px 0 0 23px;
+  color: #587747;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.property-map-link:hover {
+  color: #3d5d30;
+  text-decoration: underline;
+}
+
+.property-map-link:focus-visible {
+  border-radius: 2px;
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
 .property-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

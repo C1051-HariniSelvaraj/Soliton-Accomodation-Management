@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Building2, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
-import { fetchApartments } from '../../api/apartments.js'
-import Sidebar from '../../components/sidebar/Sidebar.jsx'
-import CreateListing from './createlisting.jsx'
-import GetAListing from './getalisting.jsx'
+import { fetchApartments } from '../../../api/apartments.js'
+import Sidebar from '../../../components/sidebar/Sidebar.jsx'
+import CreateListing from '../createalisting/createlisting.jsx'
+import GetAListing from '../getalisting/getalisting.jsx'
+import SummaryCards from './summary cards/summarycard.jsx'
 import './listings.css'
 
 function Listings() {
@@ -13,6 +14,7 @@ function Listings() {
   const [successMessage, setSuccessMessage] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [selectedPropertyId, setSelectedPropertyId] = useState(null)
+  const [selectedCity, setSelectedCity] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -47,6 +49,11 @@ function Listings() {
 
   const totalFlats = apartments.reduce((total, apartment) => total + apartment.total_flats, 0)
   const cityCount = new Set(apartments.map((apartment) => apartment.city)).size
+  const cities = [...new Set(apartments.map((apartment) => apartment.city))]
+    .sort((firstCity, secondCity) => firstCity.localeCompare(secondCity))
+  const filteredApartments = selectedCity
+    ? apartments.filter((apartment) => apartment.city === selectedCity)
+    : apartments
 
   return (
     <div className="admin-layout">
@@ -67,38 +74,26 @@ function Listings() {
 
           {successMessage && <p className="page-success" role="status">{successMessage}</p>}
 
-          <section aria-label="Property overview" className="overview-grid">
-            <article className="overview-card">
-              <span className="overview-icon icon-green">
-                <Building2 aria-hidden="true" />
-              </span>
-              <div>
-                <p>Properties listed</p>
-                <strong>{isLoading ? '—' : apartments.length}</strong>
-              </div>
-              <span className="overview-caption">in your portfolio</span>
-            </article>
-            <article className="overview-card">
-              <span className="overview-icon icon-blue">
-                <Building2 aria-hidden="true" />
-              </span>
-              <div>
-                <p>Flats registered</p>
-                <strong>{isLoading ? '—' : totalFlats}</strong>
-              </div>
-              <span className="overview-caption">across properties</span>
-            </article>
-            <article className="overview-card">
-              <span className="overview-icon icon-amber">
-                <MapPin aria-hidden="true" />
-              </span>
-              <div>
-                <p>Locations</p>
-                <strong>{isLoading ? '—' : cityCount}</strong>
-              </div>
-              <span className="overview-caption">cities covered</span>
-            </article>
-          </section>
+          <div className="location-filter">
+            <label htmlFor="location-filter">Filter by location</label>
+            <select
+              id="location-filter"
+              onChange={(event) => setSelectedCity(event.target.value)}
+              value={selectedCity}
+            >
+              <option value="">All locations</option>
+              {cities.map((city) => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </select>
+          </div>
+
+          <SummaryCards
+            apartmentCount={apartments.length}
+            cityCount={cityCount}
+            isLoading={isLoading}
+            totalFlats={totalFlats}
+          />
 
           <div className="workspace-grid">
             <section className="panel listings-panel" id="property-list" aria-labelledby="listings-heading">
@@ -107,7 +102,11 @@ function Listings() {
                   <h2 id="listings-heading">Your properties</h2>
                   <p>Properties available in your accommodation portfolio.</p>
                 </div>
-                {!isLoading && <span className="count-badge">{apartments.length} listed</span>}
+                {!isLoading && (
+                  <span className="count-badge">
+                    {selectedCity ? `${filteredApartments.length} shown` : `${apartments.length} listed`}
+                  </span>
+                )}
               </div>
 
               {loadError ? (
@@ -141,9 +140,24 @@ function Listings() {
                   <strong>No properties yet</strong>
                   <p>Your new property will appear here after you add it.</p>
                 </div>
+              ) : filteredApartments.length === 0 ? (
+                <div className="list-state">
+                  <span className="empty-building">
+                    <MapPin aria-hidden="true" />
+                  </span>
+                  <strong>No properties in {selectedCity}</strong>
+                  <p>Choose another location or show all properties.</p>
+                  <button
+                    className="text-button"
+                    onClick={() => setSelectedCity('')}
+                    type="button"
+                  >
+                    Show all locations
+                  </button>
+                </div>
               ) : (
                 <ul className="property-list">
-                  {apartments.map((apartment) => (
+                  {filteredApartments.map((apartment) => (
                     <li className="property-list-item" key={apartment.id}>
                       <button
                         aria-haspopup="dialog"
@@ -162,7 +176,10 @@ function Listings() {
                           </div>
                           <p className="property-address">
                             <MapPin aria-hidden="true" />
-                            <span>{apartment.address}, {apartment.city}</span>
+                            <span>
+                              {apartment.address ? `${apartment.address}, ` : ''}
+                              {apartment.city}
+                            </span>
                           </p>
                           <div className="property-card-meta">
                             <span><strong>{apartment.total_flats}</strong> flats</span>
