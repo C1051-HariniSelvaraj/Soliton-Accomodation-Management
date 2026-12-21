@@ -1,12 +1,13 @@
 import pytest
 from pydantic import ValidationError
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Apartment, Base
-from app.schemas.apartment import ApartmentCreate
+from app.schemas.apartment import ApartmentCreate, ApartmentDetailRead
 from app.services.createlisting import DuplicateApartmentNameError, create_apartment
+from app.services.getlisting import find_apartment
 
 
 def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
@@ -28,9 +29,7 @@ def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
 
     with Session(engine) as db:
         apartment = create_apartment(db, apartment_data)
-        stored_apartment = db.scalar(
-            select(Apartment).where(Apartment.id == apartment.id)
-        )
+        stored_apartment = find_apartment(db, apartment.id)
 
         assert stored_apartment is not None
         assert stored_apartment.total_flats == 1
@@ -38,6 +37,9 @@ def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
         flat = stored_apartment.flats[0]
         assert flat.bedrooms == 3
         assert sorted(room.capacity for room in flat.rooms) == [1, 2, 2]
+        detail = ApartmentDetailRead.model_validate(stored_apartment)
+        assert detail.flats[0].flat_number == "1"
+        assert sorted(room.capacity for room in detail.flats[0].rooms) == [1, 2, 2]
 
     engine.dispose()
 

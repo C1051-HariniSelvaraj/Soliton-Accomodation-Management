@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.controller.admin.getlisting import get_apartment, get_apartments
 from app.core.database import get_db
-from app.schemas.apartment import ApartmentRead
+from app.schemas.apartment import ApartmentDetailRead, ApartmentRead
 
 router = APIRouter(prefix="/apartments", tags=["apartments"])
 
@@ -19,9 +19,9 @@ def list_apartments(
     return get_apartments(db, limit=limit, offset=offset)
 
 
-@router.get("/{apartment_id}", response_model=ApartmentRead)
+@router.get("/{apartment_id}", response_model=ApartmentDetailRead)
 def read_apartment(
     apartment_id: UUID,
     db: Session = Depends(get_db),
-) -> ApartmentRead:
+) -> ApartmentDetailRead:
     return get_apartment(db, apartment_id)

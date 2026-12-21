@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.room import RoomRead
+
 
 class FlatCreate(BaseModel):
     apartment_id: UUID
@@ -35,3 +37,7 @@ class FlatRead(BaseModel):
     bedrooms: int
     created_at: datetime
     updated_at: datetime
+
+
+class FlatDetailRead(FlatRead):
+    rooms: list[RoomRead] = Field(default_factory=list)

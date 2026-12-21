@@ -1,9 +1,9 @@
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.models import Apartment
+from app.models import Apartment, Flat
 
 
 def list_apartments(db: Session, *, limit: int, offset: int) -> list[Apartment]:
@@ -17,4 +17,9 @@ def list_apartments(db: Session, *, limit: int, offset: int) -> list[Apartment]:
 
 
 def find_apartment(db: Session, apartment_id: UUID) -> Apartment | None:
-    return db.get(Apartment, apartment_id)
+    statement = (
+        select(Apartment)
+        .options(selectinload(Apartment.flats).selectinload(Flat.rooms))
+        .where(Apartment.id == apartment_id)
+    )
+    return db.scalar(statement)

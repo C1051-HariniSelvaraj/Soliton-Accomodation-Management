@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Building2, CalendarDays, CircleAlert, LoaderCircle, MapPin, X } from 'lucide-react'
+import {
+  BedDouble,
+  Building2,
+  CircleAlert,
+  LoaderCircle,
+  MapPin,
+  UsersRound,
+  X,
+} from 'lucide-react'
 import { fetchApartment } from '../../api/apartments.js'
 import './getalisting.css'
 
@@ -9,6 +17,12 @@ function GetAListing({ apartmentId, onClose }) {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const flats = apartment?.flats ?? []
+  const totalBedrooms = flats.reduce((total, flat) => total + flat.bedrooms, 0)
+  const totalCapacity = flats.reduce(
+    (total, flat) => total + flat.rooms.reduce((roomTotal, room) => roomTotal + room.capacity, 0),
+    0,
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,8 +70,7 @@ function GetAListing({ apartmentId, onClose }) {
           <Building2 aria-hidden="true" />
         </span>
         <div className="property-details-heading-copy">
-          <h2 id="property-details-heading">Property details</h2>
-          <p>Information about this property.</p>
+          <h2 id="property-details-heading">{apartment?.name || 'Loading property…'}</h2>
         </div>
         <button
           aria-label="Close property details"
@@ -92,7 +105,6 @@ function GetAListing({ apartmentId, onClose }) {
       ) : apartment ? (
         <>
           <div className="property-details-summary">
-            <h3>{apartment.name}</h3>
             <p>
               <MapPin aria-hidden="true" />
               <span>{apartment.address}, {apartment.city}</span>
@@ -101,28 +113,72 @@ function GetAListing({ apartmentId, onClose }) {
 
           <dl className="property-details-grid">
             <div className="property-details-item">
-              <dt>Total flats</dt>
-              <dd>{apartment.total_flats}</dd>
-            </div>
-            <div className="property-details-item">
               <dt>City</dt>
               <dd>{apartment.city}</dd>
             </div>
-            <div className="property-details-item">
-              <dt>Created</dt>
-              <dd>
-                <CalendarDays aria-hidden="true" />
-                {new Date(apartment.created_at).toLocaleDateString()}
-              </dd>
-            </div>
-            <div className="property-details-item">
-              <dt>Last updated</dt>
-              <dd>
-                <CalendarDays aria-hidden="true" />
-                {new Date(apartment.updated_at).toLocaleDateString()}
-              </dd>
-            </div>
           </dl>
+
+          <section aria-labelledby="property-flats-heading" className="property-flats-section">
+            <div className="property-flats-heading">
+              <h3 id="property-flats-heading">Flats and bedrooms</h3>
+              <span>{flats.length} flat{flats.length === 1 ? '' : 's'} detailed</span>
+            </div>
+
+            <div aria-label="Property totals" className="property-capacity-grid">
+              <div>
+                <span>Total flats</span>
+                <strong>{apartment.total_flats}</strong>
+              </div>
+              <div>
+                <span>Bedrooms</span>
+                <strong>{totalBedrooms}</strong>
+              </div>
+              <div>
+                <span>Bed capacity</span>
+                <strong>{totalCapacity}</strong>
+              </div>
+            </div>
+
+            {flats.length === 0 ? (
+              <p className="property-flats-empty">No flat or bedroom details are available for this property.</p>
+            ) : (
+              <div className="property-flat-list">
+                {flats.map((flat) => (
+                  <article className="property-flat-card" key={flat.id}>
+                    <div className="property-flat-card-heading">
+                      <div>
+                        <h4>Flat {flat.flat_number}</h4>
+                        <span>{flat.flat_type}</span>
+                      </div>
+                      <span className="bedroom-count">
+                        <BedDouble aria-hidden="true" />
+                        {flat.bedrooms} bedroom{flat.bedrooms === 1 ? '' : 's'}
+                      </span>
+                    </div>
+
+                    {flat.rooms.length > 0 ? (
+                      <ul className="property-room-list">
+                        {flat.rooms.map((room) => (
+                          <li key={room.id}>
+                            <span className="property-room-name">
+                              <BedDouble aria-hidden="true" />
+                              {room.room_label}
+                            </span>
+                            <span className="property-room-capacity">
+                              <UsersRound aria-hidden="true" />
+                              {room.capacity} {room.capacity === 1 ? 'person' : 'people'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="property-flats-empty">No bedroom details for this flat.</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </>
       ) : null}
     </dialog>
