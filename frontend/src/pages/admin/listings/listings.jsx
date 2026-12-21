@@ -14,6 +14,7 @@ function Listings() {
   const [successMessage, setSuccessMessage] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [selectedPropertyId, setSelectedPropertyId] = useState(null)
+  const [apartmentToEdit, setApartmentToEdit] = useState(null)
   const [selectedCity, setSelectedCity] = useState('')
 
   useEffect(() => {
@@ -47,6 +48,28 @@ function Listings() {
     setSuccessMessage(`${apartment.name} has been added to your properties.`)
   }
 
+  function handleApartmentUpdated(apartment) {
+    setApartments((currentApartments) =>
+      currentApartments.map((item) => item.id === apartment.id ? apartment : item),
+    )
+    setApartmentToEdit(null)
+    setSuccessMessage(`${apartment.name} has been updated.`)
+  }
+
+  function handleApartmentEditRequested(apartment) {
+    setSelectedPropertyId(null)
+    setApartmentToEdit(apartment)
+  }
+
+  function handleApartmentDeleted(apartmentId) {
+    const deletedApartment = apartments.find((apartment) => apartment.id === apartmentId)
+    setApartments((currentApartments) =>
+      currentApartments.filter((apartment) => apartment.id !== apartmentId),
+    )
+    setSelectedPropertyId(null)
+    setSuccessMessage(`${deletedApartment?.name || 'Property'} has been deleted.`)
+  }
+
   const totalFlats = apartments.reduce((total, apartment) => total + apartment.total_flats, 0)
   const cityCount = new Set(apartments.map((apartment) => apartment.city)).size
   const cities = [...new Set(apartments.map((apartment) => apartment.city))]
@@ -69,7 +92,13 @@ function Listings() {
                 Add and manage the places your employees can call home.
               </p>
             </div>
-            <CreateListing onCreated={handleApartmentCreated} />
+            <CreateListing
+              key={apartmentToEdit?.id || 'new-property'}
+              apartmentToEdit={apartmentToEdit}
+              onCreated={handleApartmentCreated}
+              onEditClose={() => setApartmentToEdit(null)}
+              onUpdated={handleApartmentUpdated}
+            />
           </section>
 
           {successMessage && <p className="page-success" role="status">{successMessage}</p>}
@@ -201,6 +230,8 @@ function Listings() {
         <GetAListing
           apartmentId={selectedPropertyId}
           onClose={() => setSelectedPropertyId(null)}
+          onDeleted={handleApartmentDeleted}
+          onEdit={handleApartmentEditRequested}
         />
       )}
     </div>

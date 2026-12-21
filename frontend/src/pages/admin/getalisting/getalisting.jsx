@@ -5,13 +5,15 @@ import {
   CircleAlert,
   LoaderCircle,
   MapPin,
+  Pencil,
   UsersRound,
   X,
 } from 'lucide-react'
 import { fetchApartment } from '../../../api/apartments.js'
+import DeleteProperty from './DeleteProperty.jsx'
 import './getalisting.css'
 
-function GetAListing({ apartmentId, onClose }) {
+function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
   const dialogRef = useRef(null)
   const [apartment, setApartment] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -216,6 +218,25 @@ function GetAListing({ apartmentId, onClose }) {
                 ))}
               </div>
             )}
+          </section>
+
+          <section aria-labelledby="property-actions-heading" className="property-actions">
+            <h3 id="property-actions-heading">Property actions</h3>
+            <div className="property-action-buttons">
+              <button
+                className="property-action-button"
+                onClick={() => onEdit(apartment)}
+                type="button"
+              >
+                <Pencil aria-hidden="true" />
+                Edit property
+              </button>
+              <DeleteProperty
+                apartmentId={apartment.id}
+                apartmentName={apartment.name}
+                onDeleted={onDeleted}
+              />
+            </div>
           </section>
         </>
       ) : null}

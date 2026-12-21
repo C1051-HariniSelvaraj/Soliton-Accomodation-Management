@@ -23,6 +23,10 @@ async function readResponse(response) {
     throw new Error(requestId ? `${message} (Request ID: ${requestId})` : message)
   }
 
+  if (response.status === 204) {
+    return null
+  }
+
   if (!payload) {
     throw new Error('The API returned an unexpected response.')
   }
@@ -48,6 +52,24 @@ export async function createApartment(apartment) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(apartment),
+  })
+
+  return readResponse(response)
+}
+
+export async function updateApartment(apartmentId, apartment) {
+  const response = await fetch(`${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(apartment),
+  })
+
+  return readResponse(response)
+}
+
+export async function deleteApartment(apartmentId) {
+  const response = await fetch(`${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}`, {
+    method: 'DELETE',
   })
 
   return readResponse(response)

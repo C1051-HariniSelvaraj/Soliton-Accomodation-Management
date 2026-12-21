@@ -103,7 +103,11 @@ class ApartmentUpdate(BaseModel):
     def validate_changes(self) -> "ApartmentUpdate":
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
-        if any(getattr(self, field) is None for field in self.model_fields_set):
+        nullable_fields = {"google_maps_link", "room_instructions"}
+        if any(
+            getattr(self, field) is None and field not in nullable_fields
+            for field in self.model_fields_set
+        ):
             raise ValueError("Apartment fields cannot be null")
         return self
 

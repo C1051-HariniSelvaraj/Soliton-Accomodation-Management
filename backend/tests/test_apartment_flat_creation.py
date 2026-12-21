@@ -177,6 +177,18 @@ def test_apartment_creation_requires_http_google_maps_link() -> None:
         )
 
 
+def test_apartment_update_can_clear_optional_map_link_and_instructions() -> None:
+    apartment_update = ApartmentUpdate(
+        google_maps_link=None,
+        room_instructions=None,
+    )
+
+    assert apartment_update.model_dump(exclude_unset=True) == {
+        "google_maps_link": None,
+        "room_instructions": None,
+    }
+
+
 def test_existing_apartment_address_remains_available_without_maps_link() -> None:
     apartment = ApartmentRead(
         id=uuid4(),

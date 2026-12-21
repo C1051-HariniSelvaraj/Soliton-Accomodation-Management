@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
-import { ArrowRight, Plus, X } from 'lucide-react'
-import { createApartment } from '../../../api/apartments.js'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Pencil, Plus, X } from 'lucide-react'
+import { createApartment, updateApartment } from '../../../api/apartments.js'
 import MultiSelect from '../../../components/multi-select/MultiSelect.jsx'
 import './createlistings.css'
 
@@ -19,11 +19,35 @@ const createEmptyForm = (createdBy = '') => ({
   createdBy,
 })
 
-function CreateListing({ onCreated }) {
+function createFormFromApartment(apartment) {
+  return {
+    name: apartment.name,
+    googleMapsLink: apartment.google_maps_link || '',
+    city: apartment.city,
+    amenities: apartment.amenities || [],
+    roomInstructions: apartment.room_instructions || '',
+    flats: (apartment.flats || []).map((flat) => ({
+      twinSharingBedrooms: String(flat.rooms.filter((room) => room.capacity === 2).length),
+      singleSharingBedrooms: String(flat.rooms.filter((room) => room.capacity === 1).length),
+    })),
+    createdBy: apartment.created_by || '',
+  }
+}
+
+function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
   const dialogRef = useRef(null)
-  const [form, setForm] = useState(createEmptyForm)
+  const [form, setForm] = useState(() => (
+    apartmentToEdit ? createFormFromApartment(apartmentToEdit) : createEmptyForm()
+  ))
   const [isSaving, setIsSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const isEditing = Boolean(apartmentToEdit)
+
+  useEffect(() => {
+    if (apartmentToEdit) {
+      dialogRef.current?.showModal()
+    }
+  }, [apartmentToEdit])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -45,41 +69,58 @@ function CreateListing({ onCreated }) {
     event.preventDefault()
     setFormError('')
 
-    if (!form.name.trim() || !form.googleMapsLink.trim() || !form.city.trim()) {
+    if (!form.name.trim() || (!isEditing && !form.googleMapsLink.trim()) || !form.city.trim()) {
       setFormError('Complete all required fields before saving.')
       return
     }
 
-    const flatDetails = form.flats.map((flat) => ({
-      twin_sharing_bedrooms: Number(flat.twinSharingBedrooms),
-      single_sharing_bedrooms: Number(flat.singleSharingBedrooms),
-    }))
-    if (flatDetails.some((flat) =>
-      flat.twin_sharing_bedrooms + flat.single_sharing_bedrooms < 1,
-    )) {
-      setFormError('Each flat needs at least one twin-sharing or single-sharing bedroom.')
-      return
+    let flatDetails = []
+    if (!isEditing) {
+      flatDetails = form.flats.map((flat) => ({
+        twin_sharing_bedrooms: Number(flat.twinSharingBedrooms),
+        single_sharing_bedrooms: Number(flat.singleSharingBedrooms),
+      }))
+      if (flatDetails.some((flat) =>
+        flat.twin_sharing_bedrooms + flat.single_sharing_bedrooms < 1,
+      )) {
+        setFormError('Each flat needs at least one twin-sharing or single-sharing bedroom.')
+        return
+      }
     }
 
     setIsSaving(true)
 
     try {
-      const apartment = await createApartment({
-        name: form.name.trim(),
-        google_maps_link: form.googleMapsLink.trim(),
-        city: form.city.trim(),
-        amenities: form.amenities,
-        room_instructions: form.roomInstructions.trim() || null,
-        total_flats: flatDetails.length,
-        created_by: form.createdBy.trim() || null,
-        flats: flatDetails,
-      })
-
-      onCreated(apartment)
-      setForm((currentForm) => createEmptyForm(currentForm.createdBy))
+      if (isEditing) {
+        const apartment = await updateApartment(apartmentToEdit.id, {
+          name: form.name.trim(),
+          google_maps_link: form.googleMapsLink.trim() || null,
+          city: form.city.trim(),
+          amenities: form.amenities,
+          room_instructions: form.roomInstructions.trim() || null,
+        })
+        onUpdated(apartment)
+      } else {
+        const apartment = await createApartment({
+          name: form.name.trim(),
+          google_maps_link: form.googleMapsLink.trim(),
+          city: form.city.trim(),
+          amenities: form.amenities,
+          room_instructions: form.roomInstructions.trim() || null,
+          total_flats: flatDetails.length,
+          created_by: form.createdBy.trim() || null,
+          flats: flatDetails,
+        })
+        onCreated(apartment)
+        setForm((currentForm) => createEmptyForm(currentForm.createdBy))
+      }
       dialogRef.current?.close()
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Unable to save this property.')
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : `Unable to ${isEditing ? 'update' : 'save'} this property.`,
+      )
     } finally {
       setIsSaving(false)
     }
@@ -100,7 +141,7 @@ function CreateListing({ onCreated }) {
       </button>
 
       <dialog
-        aria-labelledby="create-heading"
+        aria-labelledby="property-form-heading"
         className="property-dialog"
         onClick={(event) => {
           if (event.target === event.currentTarget) {
@@ -115,19 +156,32 @@ function CreateListing({ onCreated }) {
             }
           }
         }}
+        onClose={() => {
+          if (isEditing) {
+            onEditClose()
+          }
+        }}
         ref={dialogRef}
       >
         <section className="create-panel">
           <div className="panel-heading">
             <div className="panel-heading-icon">
-              <Plus aria-hidden="true" size={18} />
+              {isEditing
+                ? <Pencil aria-hidden="true" size={18} />
+                : <Plus aria-hidden="true" size={18} />}
             </div>
             <div className="panel-heading-copy">
-              <h2 id="create-heading">Add a property</h2>
-              <p>Add the property and configure the bedrooms in each flat.</p>
+              <h2 id="property-form-heading">
+                {isEditing ? 'Edit property' : 'Add a property'}
+              </h2>
+              <p>
+                {isEditing
+                  ? 'Update this property using the existing property form.'
+                  : 'Add the property and configure the bedrooms in each flat.'}
+              </p>
             </div>
             <button
-              aria-label="Close dialog"
+              aria-label={isEditing ? 'Close edit property form' : 'Close dialog'}
               className="dialog-close"
               onClick={() => dialogRef.current?.close()}
               type="button"
@@ -159,7 +213,7 @@ function CreateListing({ onCreated }) {
                 name="googleMapsLink"
                 onChange={handleChange}
                 placeholder="Paste a Google Maps link"
-                required
+                required={!isEditing}
                 type="url"
                 value={form.googleMapsLink}
               />
@@ -183,25 +237,34 @@ function CreateListing({ onCreated }) {
               <div className="flat-details-heading">
                 <div>
                   <h3 id="flat-details-heading">Flats and bedrooms</h3>
-                  <p>Add each flat and enter its bedroom sharing counts.</p>
+                  <p>
+                    {isEditing
+                      ? 'Existing flat and bedroom details are shown for reference and will not be changed.'
+                      : 'Add each flat and enter its bedroom sharing counts.'}
+                  </p>
                 </div>
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setForm((currentForm) => ({
-                      ...currentForm,
-                      flats: [...currentForm.flats, createEmptyFlat()],
-                    }))
-                    setFormError('')
-                  }}
-                  type="button"
-                >
-                  <Plus aria-hidden="true" size={14} />
-                  Add flat
-                </button>
+                {!isEditing && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setForm((currentForm) => ({
+                        ...currentForm,
+                        flats: [...currentForm.flats, createEmptyFlat()],
+                      }))
+                      setFormError('')
+                    }}
+                    type="button"
+                  >
+                    <Plus aria-hidden="true" size={14} />
+                    Add flat
+                  </button>
+                )}
               </div>
 
               <div className="flat-details-list">
+                {isEditing && form.flats.length === 0 && (
+                  <p className="field-hint">No flat or bedroom details are recorded for this property.</p>
+                )}
                 {form.flats.map((flat, index) => (
                   <fieldset className="flat-detail-card" key={index}>
                     <legend>Flat {index + 1}</legend>
@@ -213,6 +276,7 @@ function CreateListing({ onCreated }) {
                         <input
                           id={`flat-${index}-twin`}
                           min="0"
+                          disabled={isEditing}
                           name="twinSharingBedrooms"
                           onChange={(event) =>
                             handleFlatChange(index, event.target.name, event.target.value)
@@ -230,6 +294,7 @@ function CreateListing({ onCreated }) {
                         <input
                           id={`flat-${index}-single`}
                           min="0"
+                          disabled={isEditing}
                           name="singleSharingBedrooms"
                           onChange={(event) =>
                             handleFlatChange(index, event.target.name, event.target.value)
@@ -241,7 +306,7 @@ function CreateListing({ onCreated }) {
                         />
                       </div>
                     </div>
-                    {form.flats.length > 1 && (
+                    {!isEditing && form.flats.length > 1 && (
                       <button
                         className="remove-flat-button"
                         onClick={() => {
@@ -279,7 +344,7 @@ function CreateListing({ onCreated }) {
               </span>
             </div>
 
-            <div className="field-group">
+            {!isEditing && <div className="field-group">
               <label htmlFor="created-by">Admin user ID (optional)</label>
               <input
                 autoComplete="off"
@@ -292,7 +357,7 @@ function CreateListing({ onCreated }) {
               <span className="field-hint">
                 Leave blank for now. This will be populated from your login later.
               </span>
-            </div>
+            </div>}
 
             <MultiSelect
               hint="Choose an option or type an amenity and press Enter to add it."
@@ -310,7 +375,9 @@ function CreateListing({ onCreated }) {
             <div className="form-footer">
               <span className="required-note"><span aria-hidden="true">*</span> Required fields</span>
               <button className="button button-primary submit-button" disabled={isSaving} type="submit">
-                {isSaving ? 'Saving property…' : 'Save property'}
+                {isSaving
+                  ? `${isEditing ? 'Updating' : 'Saving'} property…`
+                  : isEditing ? 'Save changes' : 'Save property'}
                 {!isSaving && <ArrowRight aria-hidden="true" size={14} />}
               </button>
             </div>

@@ -325,6 +325,59 @@
   line-height: 1.5;
 }
 
+.property-actions {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0ec;
+}
+
+.property-actions > h3 {
+  margin: 0 0 10px;
+  color: #2b3b32;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.property-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.property-action-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #43534a;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.property-action-button:hover:not(:disabled) {
+  background: #f4f7f2;
+}
+
+.property-action-button:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.property-action-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.property-action-button svg {
+  width: 14px;
+  height: 14px;
+}
+
 .property-details-item {
   min-width: 0;
   padding: 13px;
