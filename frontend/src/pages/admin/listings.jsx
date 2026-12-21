@@ -1,0 +1,193 @@
+import { useEffect, useState } from 'react'
+import { Building2, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
+import { fetchApartments } from '../../api/apartments.js'
+import Sidebar from '../../components/sidebar/Sidebar.jsx'
+import CreateListing from './createlisting.jsx'
+import GetAListing from './getalisting.jsx'
+import './listings.css'
+
+function Listings() {
+  const [apartments, setApartments] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [selectedPropertyId, setSelectedPropertyId] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchApartments({ signal: controller.signal })
+      .then((results) => {
+        setApartments(results)
+        setLoadError('')
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setLoadError(error.message)
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => controller.abort()
+  }, [loadAttempt])
+
+  function handleApartmentCreated(apartment) {
+    setApartments((currentApartments) => [
+      apartment,
+      ...currentApartments.filter((item) => item.id !== apartment.id),
+    ])
+    setLoadError('')
+    setSuccessMessage(`${apartment.name} has been added to your properties.`)
+  }
+
+  const totalFlats = apartments.reduce((total, apartment) => total + apartment.total_flats, 0)
+  const cityCount = new Set(apartments.map((apartment) => apartment.city)).size
+
+  return (
+    <div className="admin-layout">
+      <Sidebar />
+
+      <main className="main-content" id="main-content">
+        <div className="page-content">
+          <section className="page-heading">
+            <div>
+              <p className="eyebrow">PROPERTY MANAGEMENT</p>
+              <h1>Properties</h1>
+              <p className="page-description">
+                Add and manage the places your employees can call home.
+              </p>
+            </div>
+            <CreateListing onCreated={handleApartmentCreated} />
+          </section>
+
+          {successMessage && <p className="page-success" role="status">{successMessage}</p>}
+
+          <section aria-label="Property overview" className="overview-grid">
+            <article className="overview-card">
+              <span className="overview-icon icon-green">
+                <Building2 aria-hidden="true" />
+              </span>
+              <div>
+                <p>Properties listed</p>
+                <strong>{isLoading ? '—' : apartments.length}</strong>
+              </div>
+              <span className="overview-caption">in your portfolio</span>
+            </article>
+            <article className="overview-card">
+              <span className="overview-icon icon-blue">
+                <Building2 aria-hidden="true" />
+              </span>
+              <div>
+                <p>Flats registered</p>
+                <strong>{isLoading ? '—' : totalFlats}</strong>
+              </div>
+              <span className="overview-caption">across properties</span>
+            </article>
+            <article className="overview-card">
+              <span className="overview-icon icon-amber">
+                <MapPin aria-hidden="true" />
+              </span>
+              <div>
+                <p>Locations</p>
+                <strong>{isLoading ? '—' : cityCount}</strong>
+              </div>
+              <span className="overview-caption">cities covered</span>
+            </article>
+          </section>
+
+          <div className="workspace-grid">
+            <section className="panel listings-panel" id="property-list" aria-labelledby="listings-heading">
+              <div className="listings-heading">
+                <div>
+                  <h2 id="listings-heading">Your properties</h2>
+                  <p>Properties available in your accommodation portfolio.</p>
+                </div>
+                {!isLoading && <span className="count-badge">{apartments.length} listed</span>}
+              </div>
+
+              {loadError ? (
+                <div className="list-state list-error" role="alert">
+                  <span className="state-symbol">
+                    <CircleAlert aria-hidden="true" />
+                  </span>
+                  <strong>Couldn’t load properties</strong>
+                  <p>{loadError}</p>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setIsLoading(true)
+                      setLoadAttempt((attempt) => attempt + 1)
+                    }}
+                    type="button"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : isLoading ? (
+                <div className="list-state" aria-live="polite">
+                  <LoaderCircle aria-hidden="true" className="loading-spinner" />
+                  <p>Loading properties…</p>
+                </div>
+              ) : apartments.length === 0 ? (
+                <div className="list-state">
+                  <span className="empty-building">
+                    <Building2 aria-hidden="true" />
+                  </span>
+                  <strong>No properties yet</strong>
+                  <p>Your new property will appear here after you add it.</p>
+                </div>
+              ) : (
+                <ul className="property-list">
+                  {apartments.map((apartment) => (
+                    <li className="property-list-item" key={apartment.id}>
+                      <button
+                        aria-haspopup="dialog"
+                        aria-label={`View ${apartment.name} details`}
+                        className="property-card"
+                        onClick={() => setSelectedPropertyId(apartment.id)}
+                        type="button"
+                      >
+                        <div className="property-card-icon">
+                          <Building2 aria-hidden="true" />
+                        </div>
+                        <div className="property-card-content">
+                          <div className="property-card-title">
+                            <h3>{apartment.name}</h3>
+                            <span className="property-status"><span /> Active</span>
+                          </div>
+                          <p className="property-address">
+                            <MapPin aria-hidden="true" />
+                            <span>{apartment.address}, {apartment.city}</span>
+                          </p>
+                          <div className="property-card-meta">
+                            <span><strong>{apartment.total_flats}</strong> flats</span>
+                            <span className="meta-divider" />
+                            <span>Added {new Date(apartment.created_at).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+        </div>
+      </main>
+      {selectedPropertyId && (
+        <GetAListing
+          apartmentId={selectedPropertyId}
+          onClose={() => setSelectedPropertyId(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+export default Listings

@@ -1,0 +1,263 @@
+.create-panel {
+  padding: 22px 22px 19px;
+}
+
+.property-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 40px));
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #e3e9e1;
+  border-radius: 14px;
+  color: #23322c;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(18 39 29 / 25%);
+}
+
+.property-dialog::backdrop {
+  background: rgb(17 33 25 / 54%);
+  backdrop-filter: blur(3px);
+}
+
+.property-dialog .panel-heading {
+  padding-bottom: 18px;
+}
+
+.panel-heading-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.dialog-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e5eae4;
+  border-radius: 8px;
+  color: #68766d;
+  background: #fff;
+}
+
+.dialog-close:hover {
+  color: #26382d;
+  background: #f4f7f2;
+}
+
+.dialog-close:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.panel-heading-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e5eddc;
+  border-radius: 10px;
+  color: #63854e;
+  background: #f4f8ef;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #25352c;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+}
+
+.panel-heading p {
+  margin: 4px 0 0;
+  color: #89948c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.property-form {
+  display: grid;
+  gap: 15px;
+  padding-top: 19px;
+}
+
+.field-group {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.field-group label {
+  color: #43534a;
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.field-group input {
+  width: 100%;
+  height: 39px;
+  padding: 0 11px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  outline: none;
+  color: #26372e;
+  background: #fff;
+  font-size: 11px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field-group input::placeholder {
+  color: #a3ada6;
+}
+
+.field-group input:focus {
+  border-color: #8ead76;
+  box-shadow: 0 0 0 3px rgb(149 186 121 / 17%);
+}
+
+.field-group input:focus-visible {
+  outline: none;
+}
+
+.flat-details {
+  display: grid;
+  gap: 12px;
+}
+
+.flat-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flat-details-heading h3 {
+  margin: 0;
+  color: #43534a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.flat-details-heading p {
+  margin: 4px 0 0;
+  color: #909b93;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.flat-details-list {
+  display: grid;
+  gap: 9px;
+}
+
+.flat-detail-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid #e5eae4;
+  border-radius: 8px;
+}
+
+.flat-detail-card legend {
+  padding: 0 5px;
+  color: #627465;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.flat-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.remove-flat-button {
+  justify-self: end;
+  padding: 2px 0;
+  border: 0;
+  color: #98615a;
+  background: transparent;
+  font-size: 9px;
+}
+
+.remove-flat-button:hover {
+  color: #773c34;
+  text-decoration: underline;
+}
+
+.field-hint {
+  color: #909b93;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.form-message {
+  margin: -2px 0 0;
+  padding: 9px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #963f36;
+  background: #fff1ef;
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0ec;
+}
+
+.required-note {
+  color: #969f98;
+  font-size: 9px;
+}
+
+.required-note span {
+  color: #879d6e;
+}
+
+.submit-button {
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+.submit-button > svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 900px) {
+  .property-dialog {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 680px) {
+  .create-panel {
+    padding: 18px 16px 16px;
+  }
+
+  .property-dialog {
+    padding: 17px;
+  }
+}

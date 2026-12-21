@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
-from app.controller.deletelisting import delete_apartment
+from app.controller.admin.deletelisting import delete_apartment
 from app.core.database import get_db
 
 router = APIRouter(prefix="/apartments", tags=["apartments"])

@@ -35,6 +35,14 @@ export async function fetchApartments({ signal } = {}) {
   return readResponse(response)
 }
 
+export async function fetchApartment(apartmentId, { signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}`,
+    { signal },
+  )
+  return readResponse(response)
+}
+
 export async function createApartment(apartment) {
   const response = await fetch(`${API_BASE_URL}/apartments`, {
     method: 'POST',

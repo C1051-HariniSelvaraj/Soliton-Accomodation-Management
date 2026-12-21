@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, Index, String
+from sqlalchemy import CheckConstraint, DateTime, Index, String, text
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +19,7 @@ class Apartment(Base):
     __table_args__ = (
         CheckConstraint("total_flats >= 0", name="ck_apartments_total_flats_non_negative"),
         Index("ix_apartments_city", "city"),
+        Index("uq_apartments_name_ci", text("lower(trim(name))"), unique=True),
     )
 
     id: Mapped[UUID] = mapped_column(

@@ -26,6 +26,8 @@ This creates the `apartments`, `flats`, and `rooms` tables. To check the current
 .\.venv\Scripts\alembic.exe -c alembic.ini current
 ```
 
+The latest migration enforces case-insensitive apartment-name uniqueness. Resolve any existing names that differ only by case or surrounding whitespace before applying it.
+
 After applying migrations, start the API:
 
 ```powershell

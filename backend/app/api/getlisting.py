@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.controller.getlisting import get_apartment, get_apartments
+from app.controller.admin.getlisting import get_apartment, get_apartments
 from app.core.database import get_db
 from app.schemas.apartment import ApartmentRead
 
