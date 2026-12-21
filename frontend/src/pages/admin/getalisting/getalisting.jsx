@@ -18,6 +18,7 @@ function GetAListing({ apartmentId, onClose }) {
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const flats = apartment?.flats ?? []
+  const amenities = apartment?.amenities ?? []
   const totalBedrooms = flats.reduce((total, flat) => total + flat.bedrooms, 0)
   const totalCapacity = flats.reduce(
     (total, flat) => total + flat.rooms.reduce((roomTotal, room) => roomTotal + room.capacity, 0),
@@ -117,6 +118,22 @@ function GetAListing({ apartmentId, onClose }) {
               <dd>{apartment.city}</dd>
             </div>
           </dl>
+
+          <section aria-labelledby="property-amenities-heading" className="property-amenities">
+            <h3 id="property-amenities-heading">Amenities and services</h3>
+            {amenities.length > 0 ? (
+              <ul className="property-amenity-tags">
+                {amenities.map((amenity) => <li key={amenity}>{amenity}</li>)}
+              </ul>
+            ) : (
+              <p className="property-flats-empty">No amenities selected.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="room-instructions-heading" className="property-instructions">
+            <h3 id="room-instructions-heading">Room instructions</h3>
+            <p>{apartment.room_instructions || 'No room instructions provided.'}</p>
+          </section>
 
           <section aria-labelledby="property-flats-heading" className="property-flats-section">
             <div className="property-flats-heading">

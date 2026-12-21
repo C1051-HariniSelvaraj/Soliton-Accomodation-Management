@@ -111,6 +111,50 @@
   margin: 0;
 }
 
+.property-amenities,
+.property-instructions {
+  margin-top: 20px;
+}
+
+.property-amenities h3,
+.property-instructions h3 {
+  margin: 0 0 10px;
+  color: #2b3b32;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.property-amenity-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, max-content));
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.property-amenity-tags li {
+  padding: 6px 9px;
+  border: 1px solid #e0ead8;
+  border-radius: 6px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 10px;
+}
+
+.property-instructions p {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e8ece6;
+  border-radius: 8px;
+  color: #536258;
+  background: #f8faf6;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .property-flats-section {
   margin-top: 24px;
 }

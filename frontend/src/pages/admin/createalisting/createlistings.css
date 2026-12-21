@@ -103,9 +103,9 @@
   font-weight: 620;
 }
 
-.field-group input {
+.field-group input,
+.field-group textarea {
   width: 100%;
-  height: 39px;
   padding: 0 11px;
   border: 1px solid #dfe5de;
   border-radius: 7px;
@@ -116,16 +116,30 @@
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.field-group input::placeholder {
+.field-group input {
+  height: 39px;
+}
+
+.field-group textarea {
+  min-height: 96px;
+  padding: 10px 11px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field-group input::placeholder,
+.field-group textarea::placeholder {
   color: #a3ada6;
 }
 
-.field-group input:focus {
+.field-group input:focus,
+.field-group textarea:focus {
   border-color: #8ead76;
   box-shadow: 0 0 0 3px rgb(149 186 121 / 17%);
 }
 
-.field-group input:focus-visible {
+.field-group input:focus-visible,
+.field-group textarea:focus-visible {
   outline: none;
 }
 

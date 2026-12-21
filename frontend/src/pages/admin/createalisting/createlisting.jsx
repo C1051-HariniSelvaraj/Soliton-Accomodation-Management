@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { createApartment } from '../../api/apartments.js'
+import MultiSelect from '../../components/multi-select/MultiSelect.jsx'
 import './createlistings.css'
 
 const createEmptyFlat = () => ({
@@ -12,6 +13,8 @@ const createEmptyForm = (createdBy = '') => ({
   name: '',
   address: '',
   city: '',
+  amenities: [],
+  roomInstructions: '',
   flats: [createEmptyFlat()],
   createdBy,
 })
@@ -65,6 +68,8 @@ function CreateListing({ onCreated }) {
         name: form.name.trim(),
         address: form.address.trim(),
         city: form.city.trim(),
+        amenities: form.amenities,
+        room_instructions: form.roomInstructions.trim() || null,
         total_flats: flatDetails.length,
         created_by: form.createdBy.trim() || null,
         flats: flatDetails,
@@ -251,6 +256,22 @@ function CreateListing({ onCreated }) {
             </section>
 
             <div className="field-group">
+              <label htmlFor="room-instructions">Room instructions (optional)</label>
+              <textarea
+                id="room-instructions"
+                maxLength={5000}
+                name="roomInstructions"
+                onChange={handleChange}
+                placeholder="What should guests do, and what should they avoid in the room?"
+                rows={4}
+                value={form.roomInstructions}
+              />
+              <span className="field-hint">
+                Add any room-specific rules or instructions for guests.
+              </span>
+            </div>
+
+            <div className="field-group">
               <label htmlFor="created-by">Admin user ID (optional)</label>
               <input
                 autoComplete="off"
@@ -264,6 +285,17 @@ function CreateListing({ onCreated }) {
                 Leave blank for now. This will be populated from your login later.
               </span>
             </div>
+
+            <MultiSelect
+              hint="Choose an option or type an amenity and press Enter to add it."
+              id="property-amenities"
+              label="Property amenities"
+              onChange={(amenities) => {
+                setForm((currentForm) => ({ ...currentForm, amenities }))
+                setFormError('')
+              }}
+              value={form.amenities}
+            />
 
             {formError && <p className="form-message form-error" role="alert">{formError}</p>}
 

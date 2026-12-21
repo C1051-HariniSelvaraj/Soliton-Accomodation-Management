@@ -1,9 +1,27 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.flat import FlatDetailRead
+
+
+def _normalize_amenities(amenities: list[str]) -> list[str]:
+    normalized = []
+    seen = set()
+
+    for amenity in amenities:
+        value = amenity.strip()
+        key = value.casefold()
+        if not value:
+            continue
+        if len(value) > 100:
+            raise ValueError("Amenity names cannot exceed 100 characters")
+        if key not in seen:
+            normalized.append(value)
+            seen.add(key)
+
+    return normalized
 
 
 class ApartmentFlatCreate(BaseModel):
@@ -22,8 +40,15 @@ class ApartmentCreate(BaseModel):
     address: str = Field(min_length=1, max_length=500)
     city: str = Field(min_length=1, max_length=100)
     total_flats: int = Field(ge=0)
+    amenities: list[str] = Field(default_factory=list, max_length=50)
+    room_instructions: str | None = Field(default=None, max_length=5000)
     created_by: UUID | None = None
     flats: list[ApartmentFlatCreate] | None = None
+
+    @field_validator("amenities")
+    @classmethod
+    def clean_amenities(cls, amenities: list[str]) -> list[str]:
+        return _normalize_amenities(amenities)
 
     @model_validator(mode="after")
     def validate_flats(self) -> "ApartmentCreate":
@@ -37,6 +62,13 @@ class ApartmentUpdate(BaseModel):
     address: str | None = Field(default=None, min_length=1, max_length=500)
     city: str | None = Field(default=None, min_length=1, max_length=100)
     total_flats: int | None = Field(default=None, ge=0)
+    amenities: list[str] | None = Field(default=None, max_length=50)
+    room_instructions: str | None = Field(default=None, max_length=5000)
+
+    @field_validator("amenities")
+    @classmethod
+    def clean_amenities(cls, amenities: list[str] | None) -> list[str] | None:
+        return None if amenities is None else _normalize_amenities(amenities)
 
     @model_validator(mode="after")
     def validate_changes(self) -> "ApartmentUpdate":
@@ -55,6 +87,8 @@ class ApartmentRead(BaseModel):
     address: str
     city: str
     total_flats: int
+    amenities: list[str]
+    room_instructions: str | None
     created_by: UUID | None
     created_at: datetime
     updated_at: datetime

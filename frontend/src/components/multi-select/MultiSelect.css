@@ -1,0 +1,138 @@
+.multi-select-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.multi-select-field > label {
+  color: #43534a;
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.multi-select {
+  position: relative;
+  min-width: 0;
+}
+
+.multi-select-control {
+  display: flex;
+  min-height: 41px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e5eae4;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.multi-select-control:focus-within {
+  border-color: #8ead76;
+  box-shadow: 0 0 0 3px rgb(149 186 121 / 17%);
+}
+
+.multi-select-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 6px 4px 9px;
+  border: 1px solid #e0ead8;
+  border-radius: 6px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 10px;
+}
+
+.multi-select-chip button {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #66815a;
+  background: transparent;
+}
+
+.multi-select-chip button:hover {
+  color: #31452b;
+  background: #e6efdd;
+}
+
+.multi-select-chip button:focus-visible,
+.multi-select-option:focus-visible {
+  outline: 2px solid #8ead76;
+  outline-offset: 1px;
+}
+
+.multi-select-input {
+  width: auto;
+  min-width: 135px;
+  height: 27px;
+  flex: 1;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 4px;
+  outline: none;
+  color: #26372e;
+  background: transparent;
+  font-size: 11px;
+}
+
+.multi-select-input::placeholder {
+  color: #a3ada6;
+}
+
+.multi-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 4;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid #e5eae4;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(18 39 29 / 12%);
+}
+
+.multi-select-option {
+  display: block;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 5px;
+  color: #43534a;
+  background: transparent;
+  font-size: 11px;
+  text-align: left;
+}
+
+.multi-select-option:hover {
+  background: #f3f8ee;
+}
+
+.multi-select-create-option {
+  border-top: 1px solid #edf0ec;
+  border-radius: 0 0 5px 5px;
+  color: #587747;
+}
+
+.multi-select-empty {
+  margin: 0;
+  padding: 8px 9px;
+  color: #89948c;
+  font-size: 10px;
+}
+
+.multi-select-hint {
+  color: #909b93;
+  font-size: 9px;
+  line-height: 1.45;
+}
