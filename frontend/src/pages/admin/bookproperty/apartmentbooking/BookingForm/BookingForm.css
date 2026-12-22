@@ -1,0 +1,99 @@
+.room-booking-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #dfe8d7;
+  border-radius: 9px;
+  background: #f8fbf5;
+}
+
+.room-booking-form h3 {
+  margin: 0;
+  color: #33463a;
+  font-size: 12px;
+}
+
+.room-booking-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.room-booking-form-grid label {
+  display: grid;
+  min-width: min(190px, 100%);
+  gap: 6px;
+  color: #536258;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.room-booking-form-grid input,
+.room-booking-form-grid select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.room-booking-form input:focus-visible,
+.room-booking-form select:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.booking-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking-submit,
+.booking-cancel {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #43534a;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.booking-submit {
+  border-color: #c4ee89;
+  color: #1c3323;
+  background: #c4ee89;
+}
+
+.booking-submit:hover:not(:disabled) {
+  background: #b6e574;
+}
+
+.booking-cancel:hover:not(:disabled) {
+  background: #f4f7f2;
+}
+
+.booking-submit:disabled,
+.booking-cancel:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.booking-form-error {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 7px;
+  color: #963f36;
+  background: #fff1ef;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

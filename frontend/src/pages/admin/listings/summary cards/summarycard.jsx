@@ -1,4 +1,4 @@
-import { Building2, MapPin } from 'lucide-react'
+import { BedDouble, Building2, Users } from 'lucide-react'
 import './summary cards.css'
 
 function SummaryCard({ caption, className, label, value, icon: Icon }) {
@@ -16,9 +16,20 @@ function SummaryCard({ caption, className, label, value, icon: Icon }) {
   )
 }
 
-function SummaryCards({ apartmentCount, cityCount, isLoading, totalFlats }) {
+function SummaryCards({
+  apartmentCount,
+  accommodationCapacity,
+  availablePeople,
+  isAvailabilityLoading,
+  isLoading,
+  showAccommodationSummary = false,
+  totalFlats,
+}) {
   return (
-    <section aria-label="Property overview" className="overview-grid">
+    <section
+      aria-label="Property overview"
+      className={`overview-grid${showAccommodationSummary ? ' overview-grid-booking' : ''}`}
+    >
       <SummaryCard
         caption="in your portfolio"
         className="icon-green"
@@ -33,13 +44,28 @@ function SummaryCards({ apartmentCount, cityCount, isLoading, totalFlats }) {
         label="Flats registered"
         value={isLoading ? '—' : totalFlats}
       />
-      <SummaryCard
-        caption="cities covered"
-        className="icon-amber"
-        icon={MapPin}
-        label="Locations"
-        value={isLoading ? '—' : cityCount}
-      />
+      {showAccommodationSummary && (
+        <>
+          <SummaryCard
+            caption="total bed capacity"
+            className="icon-amber"
+            icon={BedDouble}
+            label="People can be accommodated"
+            value={isAvailabilityLoading || accommodationCapacity === null
+              ? '—'
+              : accommodationCapacity}
+          />
+          <SummaryCard
+            caption="for selected dates"
+            className="icon-blue"
+            icon={Users}
+            label="People who can still be accommodated"
+            value={isAvailabilityLoading || availablePeople === null
+              ? '—'
+              : availablePeople}
+          />
+        </>
+      )}
     </section>
   )
 }

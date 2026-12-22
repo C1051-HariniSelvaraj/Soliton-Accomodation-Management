@@ -1,0 +1,209 @@
+.book-apartment-dialog {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(820px, calc(100vw - 32px));
+  height: min(820px, calc(100vh - 40px));
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #e3e9e1;
+  border-radius: 14px;
+  color: #23322c;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(18 39 29 / 25%);
+}
+
+.book-apartment-dialog::backdrop {
+  background: rgb(17 33 25 / 54%);
+  backdrop-filter: blur(3px);
+}
+
+.book-apartment-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.book-apartment-heading-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.book-apartment-heading h2 {
+  margin: 0;
+  color: #25352c;
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.book-apartment-heading p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 7px 0 0;
+  color: #7d8981;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.book-apartment-heading p svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.book-apartment-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e5eae4;
+  border-radius: 8px;
+  color: #68766d;
+  background: #fff;
+}
+
+.book-apartment-close:hover {
+  background: #f4f7f2;
+}
+
+.book-apartment-close:focus-visible,
+.booking-date-range input:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.booking-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.booking-date-range label {
+  display: grid;
+  min-width: min(190px, 100%);
+  gap: 6px;
+  color: #536258;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.booking-date-range input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.booking-date-hint {
+  margin: 6px 0 0;
+  color: #89948c;
+  font-size: 9px;
+}
+
+.booking-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 16px 0 12px;
+}
+
+.booking-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #68766d;
+  font-size: 10px;
+}
+
+.booking-legend i {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #dfe5de;
+  border-radius: 3px;
+  background: #f3f8ee;
+}
+
+.booking-legend .bed-legend-booked {
+  border-color: #d9ddda;
+  background: #e7eae8;
+}
+
+.booking-retry {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #43534a;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.booking-retry:hover {
+  background: #f4f7f2;
+}
+
+.booking-state {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #89948c;
+  text-align: center;
+}
+
+.booking-state > svg {
+  width: 24px;
+  height: 24px;
+  color: #87a574;
+}
+
+.booking-state p {
+  max-width: 380px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.booking-error > svg {
+  color: #a34a3d;
+}
+
+.booking-spinner {
+  animation: booking-dialog-spin 750ms linear infinite;
+}
+
+@keyframes booking-dialog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .book-apartment-dialog {
+    padding: 18px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-spinner {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

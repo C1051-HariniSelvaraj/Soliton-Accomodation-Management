@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
+import { Building2, CircleAlert, LoaderCircle, MapPin, Search } from 'lucide-react'
 import { fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
@@ -17,6 +17,7 @@ function Listings() {
   const [selectedPropertyId, setSelectedPropertyId] = useState(null)
   const [apartmentToEdit, setApartmentToEdit] = useState(null)
   const [selectedCity, setSelectedCity] = useState('')
+  const [searchText, setSearchText] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -72,12 +73,14 @@ function Listings() {
   }
 
   const totalFlats = apartments.reduce((total, apartment) => total + apartment.total_flats, 0)
-  const cityCount = new Set(apartments.map((apartment) => apartment.city)).size
   const cities = [...new Set(apartments.map((apartment) => apartment.city))]
     .sort((firstCity, secondCity) => firstCity.localeCompare(secondCity))
-  const filteredApartments = selectedCity
-    ? apartments.filter((apartment) => apartment.city === selectedCity)
-    : apartments
+  const normalizedSearch = searchText.trim().toLowerCase()
+  const filteredApartments = apartments.filter((apartment) => (
+    (!selectedCity || apartment.city === selectedCity)
+    && apartment.name.toLowerCase().includes(normalizedSearch)
+  ))
+  const hasActiveFilters = Boolean(selectedCity || normalizedSearch)
 
   return (
     <div className="admin-layout">
@@ -86,33 +89,47 @@ function Listings() {
       <main className="main-content" id="main-content">
         <div className="page-content">
           <section className="page-heading">
-            <div>
+            <div className="page-heading-copy">
               <p className="eyebrow">PROPERTY MANAGEMENT</p>
               <h1>Properties</h1>
               <p className="page-description">
                 Add and manage the places your employees can call home.
               </p>
             </div>
-            <CreateListing
-              key={apartmentToEdit?.id || 'new-property'}
-              apartmentToEdit={apartmentToEdit}
-              onCreated={handleApartmentCreated}
-              onEditClose={() => setApartmentToEdit(null)}
-              onUpdated={handleApartmentUpdated}
-            />
+            <div className="page-heading-actions">
+              <LocationFilter
+                cities={cities}
+                onChange={setSelectedCity}
+                selectedCity={selectedCity}
+              />
+              <label className="property-name-search" htmlFor="property-name-search">
+                <span>Search property name</span>
+                <span className="property-name-search-input">
+                  <Search aria-hidden="true" />
+                  <input
+                    autoComplete="off"
+                    id="property-name-search"
+                    onChange={(event) => setSearchText(event.target.value)}
+                    placeholder="Search by property name"
+                    type="search"
+                    value={searchText}
+                  />
+                </span>
+              </label>
+              <CreateListing
+                key={apartmentToEdit?.id || 'new-property'}
+                apartmentToEdit={apartmentToEdit}
+                onCreated={handleApartmentCreated}
+                onEditClose={() => setApartmentToEdit(null)}
+                onUpdated={handleApartmentUpdated}
+              />
+            </div>
           </section>
 
           {successMessage && <p className="page-success" role="status">{successMessage}</p>}
 
-          <LocationFilter
-            cities={cities}
-            onChange={setSelectedCity}
-            selectedCity={selectedCity}
-          />
-
           <SummaryCards
             apartmentCount={apartments.length}
-            cityCount={cityCount}
             isLoading={isLoading}
             totalFlats={totalFlats}
           />
@@ -126,7 +143,9 @@ function Listings() {
                 </div>
                 {!isLoading && (
                   <span className="count-badge">
-                    {selectedCity ? `${filteredApartments.length} shown` : `${apartments.length} listed`}
+                    {hasActiveFilters
+                      ? `${filteredApartments.length} shown`
+                      : `${apartments.length} listed`}
                   </span>
                 )}
               </div>
@@ -167,14 +186,21 @@ function Listings() {
                   <span className="empty-building">
                     <MapPin aria-hidden="true" />
                   </span>
-                  <strong>No properties in {selectedCity}</strong>
-                  <p>Choose another location or show all properties.</p>
+                  <strong>
+                    {normalizedSearch
+                      ? `No properties match “${searchText.trim()}”`
+                      : `No properties in ${selectedCity}`}
+                  </strong>
+                  <p>Change your search or location, or clear both filters.</p>
                   <button
                     className="text-button"
-                    onClick={() => setSelectedCity('')}
+                    onClick={() => {
+                      setSelectedCity('')
+                      setSearchText('')
+                    }}
                     type="button"
                   >
-                    Show all locations
+                    Show all properties
                   </button>
                 </div>
               ) : (

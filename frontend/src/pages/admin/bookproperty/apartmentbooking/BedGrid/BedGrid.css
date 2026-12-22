@@ -1,0 +1,159 @@
+.booking-flats {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-flat {
+  padding: 14px;
+  border: 1px solid #e8ece6;
+  border-radius: 9px;
+  background: #fbfcfa;
+}
+
+.booking-flat > h3 {
+  margin: 0 0 12px;
+  color: #33463a;
+  font-size: 12px;
+}
+
+.booking-no-rooms {
+  margin: 0;
+  color: #89948c;
+  font-size: 10px;
+}
+
+.booking-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
+
+.booking-room {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #edf0ec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.booking-room-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.booking-room-heading h4 {
+  margin: 0;
+  color: #43534a;
+  font-size: 11px;
+}
+
+.booking-room-heading span {
+  color: #89948c;
+  font-size: 9px;
+}
+
+.booking-bed-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking-bed-slot {
+  display: grid;
+  min-width: 86px;
+  gap: 5px;
+  justify-items: stretch;
+}
+
+.booking-bed-control {
+  position: relative;
+}
+
+.booking-bed-control:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.booking-bed {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid #dce8d3;
+  border-radius: 8px;
+  color: #527341;
+  background: #f3f8ee;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.booking-bed:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.booking-bed:hover:not(:disabled) {
+  border-color: #9fbd8b;
+  background: #eaf3e1;
+}
+
+.booking-bed svg {
+  width: 20px;
+  height: 20px;
+}
+
+.booking-bed-selected {
+  border-color: #72965b;
+  color: #314b27;
+  background: #e4f0d9;
+  box-shadow: 0 0 0 2px rgb(119 162 89 / 20%);
+}
+
+.booking-bed-booked,
+.booking-bed-booked:disabled {
+  border-color: #d9ddda;
+  color: #929a95;
+  background: #e7eae8;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.booking-bed-tooltip {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #d9ddda;
+  border-radius: 8px;
+  background: #e7eae8;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.booking-bed-control:hover .booking-bed-tooltip,
+.booking-bed-control:focus-visible .booking-bed-tooltip {
+  visibility: visible;
+}
+
+.booking-bed-tooltip span {
+  color: #78827b;
+  font-size: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .booking-flat {
+    padding: 10px;
+  }
+}

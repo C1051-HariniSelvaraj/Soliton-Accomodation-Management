@@ -3,7 +3,7 @@ import { BedDouble, Building2, CircleAlert, ExternalLink, LoaderCircle, MapPin, 
 import { fetchApartmentAvailability, fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
-import BookApartmentDialog from './BookApartmentDialog.jsx'
+import BookApartmentDialog from './apartmentbooking/BookApartmentDialog/BookApartmentDialog.jsx'
 import SummaryCards from '../listings/summary cards/summarycard.jsx'
 import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../../utils/bookingDates.js'
 import './BookProperty.css'
@@ -105,6 +105,12 @@ function BookProperty() {
   const availabilityByApartmentId = new Map(
     availability.map((item) => [item.apartment_id, item]),
   )
+  const totalPeopleCapacity = availabilityIsCurrent && !availabilityError
+    ? availability.reduce((total, item) => total + item.total_beds, 0)
+    : null
+  const availablePeople = availabilityIsCurrent && !availabilityError
+    ? availability.reduce((total, item) => total + item.available_beds, 0)
+    : null
   const minCheckInDate = addOneDay(formatLocalDate(new Date()))
 
   return (
@@ -167,8 +173,11 @@ function BookProperty() {
 
           <SummaryCards
             apartmentCount={apartments.length}
-            cityCount={cities.length}
+            availablePeople={availablePeople}
+            accommodationCapacity={totalPeopleCapacity}
+            isAvailabilityLoading={isLoadingAvailability}
             isLoading={isLoading}
+            showAccommodationSummary
             totalFlats={totalFlats}
           />
 

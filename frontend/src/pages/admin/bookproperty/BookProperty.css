@@ -53,6 +53,9 @@
 }
 
 .book-property-filters .location-filter {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 0;
 }
 
