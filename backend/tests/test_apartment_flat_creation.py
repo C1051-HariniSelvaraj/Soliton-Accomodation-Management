@@ -177,6 +177,51 @@ def test_apartment_creation_requires_http_google_maps_link() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://www.google.com/maps/place/Cedar+Grove",
+        "https://google.com/maps?q=Cedar+Grove",
+        "https://maps.google.com/?q=Cedar+Grove",
+        "https://maps.app.goo.gl/example",
+        "https://goo.gl/maps/example",
+    ],
+)
+def test_apartment_maps_link_accepts_google_maps_urls(url: str) -> None:
+    apartment = ApartmentCreate(
+        name="Cedar Grove",
+        google_maps_link=url,
+        city="Bengaluru",
+        total_flats=0,
+    )
+
+    assert str(apartment.google_maps_link).startswith("https://")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://maps.google.com/?q=Cedar+Grove",
+        "https://example.com/maps",
+        "https://google.com/search?q=Cedar+Grove",
+        "https://goo.gl/short-link",
+    ],
+)
+def test_apartment_maps_link_rejects_non_google_or_non_maps_urls(url: str) -> None:
+    with pytest.raises(ValidationError):
+        ApartmentCreate(
+            name="Cedar Grove",
+            google_maps_link=url,
+            city="Bengaluru",
+            total_flats=0,
+        )
+
+
+def test_apartment_update_rejects_non_google_maps_url() -> None:
+    with pytest.raises(ValidationError):
+        ApartmentUpdate(google_maps_link="https://example.com/maps")
+
+
 def test_apartment_update_can_clear_optional_map_link_and_instructions() -> None:
     apartment_update = ApartmentUpdate(
         google_maps_link=None,

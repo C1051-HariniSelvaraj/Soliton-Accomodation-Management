@@ -12,6 +12,14 @@ from pydantic import (
 
 from app.schemas.flat import FlatDetailRead
 
+ALLOWED_MAP_HOSTS = {
+    "www.google.com",
+    "google.com",
+    "maps.google.com",
+    "maps.app.goo.gl",
+    "goo.gl",
+}
+
 
 def _normalize_amenities(amenities: list[str]) -> list[str]:
     normalized = []
@@ -43,6 +51,20 @@ def _normalize_city(city: str | None) -> str | None:
     return normalized
 
 
+def _validate_google_maps_url(url: AnyHttpUrl) -> AnyHttpUrl:
+    if url.scheme != "https":
+        raise ValueError("Maps link must use https")
+
+    host = (url.host or "").lower()
+    path = url.path or ""
+    if host not in ALLOWED_MAP_HOSTS:
+        raise ValueError("Link must be a Google Maps URL")
+    if host in {"www.google.com", "google.com", "goo.gl"} and not path.startswith("/maps"):
+        raise ValueError("Link must be a Google Maps URL")
+
+    return url
+
+
 class ApartmentFlatCreate(BaseModel):
     twin_sharing_bedrooms: int = Field(ge=0)
     single_sharing_bedrooms: int = Field(ge=0)
@@ -69,6 +91,11 @@ class ApartmentCreate(BaseModel):
     def canonicalize_city(cls, city: str) -> str:
         return _normalize_city(city) or ""
 
+    @field_validator("google_maps_link")
+    @classmethod
+    def require_google_maps_link(cls, url: AnyHttpUrl) -> AnyHttpUrl:
+        return _validate_google_maps_url(url)
+
     @field_validator("amenities")
     @classmethod
     def clean_amenities(cls, amenities: list[str]) -> list[str]:
@@ -88,6 +115,11 @@ class ApartmentUpdate(BaseModel):
     total_flats: int | None = Field(default=None, ge=0)
     amenities: list[str] | None = Field(default=None, max_length=50)
     room_instructions: str | None = Field(default=None, max_length=5000)
+
+    @field_validator("google_maps_link")
+    @classmethod
+    def require_google_maps_link(cls, url: AnyHttpUrl | None) -> AnyHttpUrl | None:
+        return None if url is None else _validate_google_maps_url(url)
 
     @field_validator("city")
     @classmethod

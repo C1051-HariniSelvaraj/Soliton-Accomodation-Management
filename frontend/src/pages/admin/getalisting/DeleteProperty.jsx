@@ -28,38 +28,51 @@ function DeleteProperty({ apartmentId, apartmentName, onDeleted }) {
   return (
     <div className="property-delete-control">
       <button
+        aria-label="Delete property"
         className="property-action-button property-delete-button"
         onClick={() => {
           setError('')
           setIsConfirmOpen(true)
         }}
+        title="Delete property"
         type="button"
       >
         <Trash2 aria-hidden="true" />
-        Delete property
       </button>
       {isConfirmOpen && (
-        <div className="property-delete-confirm" role="group" aria-label="Confirm property deletion">
-          <p>Delete {apartmentName}? This action cannot be undone.</p>
-          {error && <p className="property-delete-error" role="alert">{error}</p>}
-          <div className="property-action-buttons">
-            <button
-              className="property-action-button property-delete-button"
-              disabled={isDeleting}
-              onClick={handleDelete}
-              type="button"
-            >
-              <Trash2 aria-hidden="true" />
-              {isDeleting ? 'Deleting…' : 'Confirm delete'}
-            </button>
-            <button
-              className="property-action-button"
-              disabled={isDeleting}
-              onClick={() => setIsConfirmOpen(false)}
-              type="button"
-            >
-              Cancel
-            </button>
+        <div className="property-delete-overlay">
+          <div
+            aria-describedby="property-delete-description"
+            aria-labelledby="property-delete-heading"
+            aria-modal="true"
+            className="property-delete-confirm"
+            role="alertdialog"
+          >
+            <h3 id="property-delete-heading">Delete property?</h3>
+            <p id="property-delete-description">
+              Delete {apartmentName}? This action cannot be undone.
+            </p>
+            {error && <p className="property-delete-error" role="alert">{error}</p>}
+            <div className="property-action-buttons">
+              <button
+                className="property-action-button property-delete-button"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                type="button"
+              >
+                <Trash2 aria-hidden="true" />
+                {isDeleting ? 'Deleting…' : 'Confirm delete'}
+              </button>
+              <button
+                autoFocus
+                className="property-action-button"
+                disabled={isDeleting}
+                onClick={() => setIsConfirmOpen(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

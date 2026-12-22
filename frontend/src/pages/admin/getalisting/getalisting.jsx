@@ -83,6 +83,24 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
         <div className="property-details-heading-copy">
           <h2 id="property-details-heading">{apartment?.name || 'Loading property…'}</h2>
         </div>
+        {apartment && !isLoading && !loadError && (
+          <div aria-label="Property actions" className="property-action-buttons property-heading-actions">
+            <button
+              aria-label="Edit property"
+              className="property-action-button"
+              onClick={() => onEdit(apartment)}
+              title="Edit property"
+              type="button"
+            >
+              <Pencil aria-hidden="true" />
+            </button>
+            <DeleteProperty
+              apartmentId={apartment.id}
+              apartmentName={apartment.name}
+              onDeleted={onDeleted}
+            />
+          </div>
+        )}
         <button
           aria-label="Close property details"
           className="property-details-close"
@@ -127,7 +145,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
               <a
                 className="property-map-link"
                 href={apartment.google_maps_link}
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 Open in Google Maps
@@ -220,24 +238,6 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
             )}
           </section>
 
-          <section aria-labelledby="property-actions-heading" className="property-actions">
-            <h3 id="property-actions-heading">Property actions</h3>
-            <div className="property-action-buttons">
-              <button
-                className="property-action-button"
-                onClick={() => onEdit(apartment)}
-                type="button"
-              >
-                <Pencil aria-hidden="true" />
-                Edit property
-              </button>
-              <DeleteProperty
-                apartmentId={apartment.id}
-                apartmentName={apartment.name}
-                onDeleted={onDeleted}
-              />
-            </div>
-          </section>
         </>
       ) : null}
     </dialog>
