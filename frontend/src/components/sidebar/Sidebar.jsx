@@ -1,7 +1,7 @@
-import { Building2 } from 'lucide-react'
+import { BedDouble, Building2 } from 'lucide-react'
 import './Sidebar.css'
 
-function Sidebar() {
+function Sidebar({ activePage = 'properties' }) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#main-content" aria-label="Soliton Accommodation management home">
@@ -13,10 +13,23 @@ function Sidebar() {
 
       <div className="sidebar-label">WORKSPACE</div>
       <nav aria-label="Admin navigation" className="sidebar-nav">
-        <a className="nav-item nav-item-active" href="#property-list">
+        <a
+          aria-current={activePage === 'properties' ? 'page' : undefined}
+          className={`nav-item${activePage === 'properties' ? ' nav-item-active' : ''}`}
+          href="#property-list"
+        >
           <Building2 aria-hidden="true" />
           <span>Properties</span>
-          <span className="nav-indicator" />
+          {activePage === 'properties' && <span className="nav-indicator" />}
+        </a>
+        <a
+          aria-current={activePage === 'book-property' ? 'page' : undefined}
+          className={`nav-item${activePage === 'book-property' ? ' nav-item-active' : ''}`}
+          href="#book-property"
+        >
+          <BedDouble aria-hidden="true" />
+          <span>Book a property</span>
+          {activePage === 'book-property' && <span className="nav-indicator" />}
         </a>
       </nav>
 

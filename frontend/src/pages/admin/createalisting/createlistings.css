@@ -1,5 +1,5 @@
 .create-panel {
-  padding: 22px 22px 19px;
+  padding: 0;
 }
 
 .property-dialog {
@@ -106,6 +106,7 @@
 
 .field-group input,
 .field-group textarea {
+  box-sizing: border-box;
   width: 100%;
   padding: 0 11px;
   border: 1px solid #dfe5de;
@@ -268,18 +269,8 @@
   height: 14px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 480px) {
   .property-dialog {
-    padding: 21px;
-  }
-}
-
-@media (max-width: 680px) {
-  .create-panel {
-    padding: 18px 16px 16px;
-  }
-
-  .property-dialog {
-    padding: 17px;
+    padding: 18px;
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Building2, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
 import { fetchApartments } from '../../../api/apartments.js'
+import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
 import CreateListing from '../createalisting/createlisting.jsx'
 import GetAListing from '../getalisting/getalisting.jsx'
@@ -103,19 +104,11 @@ function Listings() {
 
           {successMessage && <p className="page-success" role="status">{successMessage}</p>}
 
-          <div className="location-filter">
-            <label htmlFor="location-filter">Filter by location</label>
-            <select
-              id="location-filter"
-              onChange={(event) => setSelectedCity(event.target.value)}
-              value={selectedCity}
-            >
-              <option value="">All locations</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-          </div>
+          <LocationFilter
+            cities={cities}
+            onChange={setSelectedCity}
+            selectedCity={selectedCity}
+          />
 
           <SummaryCards
             apartmentCount={apartments.length}

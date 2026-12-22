@@ -105,36 +105,6 @@
   font-size: 12px;
 }
 
-.location-filter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
-}
-
-.location-filter label {
-  color: #536258;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.location-filter select {
-  min-width: 180px;
-  height: 36px;
-  padding: 0 30px 0 10px;
-  border: 1px solid #dfe5de;
-  border-radius: 7px;
-  color: #26372e;
-  background: #fff;
-  font: inherit;
-  font-size: 11px;
-}
-
-.location-filter select:focus-visible {
-  outline: 3px solid rgb(119 162 89 / 45%);
-  outline-offset: 2px;
-}
-
 .listings-heading h2 {
   margin: 0;
   color: #25352c;
@@ -422,15 +392,7 @@
     margin-bottom: 20px;
   }
 
-  .location-filter {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
 
-  .location-filter select {
-    width: 100%;
-  }
 
   .listings-heading {
     padding: 15px;
