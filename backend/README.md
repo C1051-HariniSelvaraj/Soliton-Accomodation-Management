@@ -20,7 +20,7 @@ Set `APP_ENV=development` locally to include the database's original error messa
 .\.venv\Scripts\alembic.exe -c alembic.ini upgrade head
 ```
 
-This creates the `apartments`, `flats`, `rooms`, and `room_bookings` tables. Room bookings reserve an individual bed for a date range and can be cancelled to make the bed available again. Check-in must be tomorrow or later, is inclusive, and check-out is exclusive. To check the current migration:
+This creates the `apartments`, `flats`, `rooms`, and `room_bookings` tables. Room bookings reserve an individual bed for a date range and can be cancelled to make the bed available again. Check-in must be tomorrow or later, is inclusive, and check-out is exclusive. `GET /apartments/availability?starts_on=YYYY-MM-DD&ends_on=YYYY-MM-DD` reports available beds per apartment for the selected range. To check the current migration:
 
 ```powershell
 .\.venv\Scripts\alembic.exe -c alembic.ini current

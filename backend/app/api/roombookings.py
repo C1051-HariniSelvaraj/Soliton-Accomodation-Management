@@ -7,12 +7,26 @@ from sqlalchemy.orm import Session
 from app.controller.admin.roombookings import (
     cancel_room_booking,
     create_room_booking,
+    list_apartment_availability,
     list_room_bookings,
 )
 from app.core.database import get_db
+from app.schemas.apartment_availability import ApartmentAvailabilityRead
 from app.schemas.room_booking import RoomBookingCreate, RoomBookingRead
 
 router = APIRouter(prefix="/apartments", tags=["room bookings"])
+
+
+@router.get(
+    "/availability",
+    response_model=list[ApartmentAvailabilityRead],
+)
+def get_apartment_availability(
+    starts_on: date = Query(),
+    ends_on: date = Query(),
+    db: Session = Depends(get_db),
+) -> list[ApartmentAvailabilityRead]:
+    return list_apartment_availability(db, starts_on, ends_on)
 
 
 @router.get(

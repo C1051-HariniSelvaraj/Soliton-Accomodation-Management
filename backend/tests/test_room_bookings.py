@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.api.getlisting import router as get_apartment_router
 from app.api.roombookings import router as room_booking_router
 from app.core.database import get_db
 from app.models import Apartment, Base, Flat, Room
@@ -209,6 +210,7 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
             yield db
 
     app.include_router(room_booking_router)
+    app.include_router(get_apartment_router)
     app.dependency_overrides[get_db] = override_get_db
 
     with TestClient(app) as client:
@@ -226,6 +228,39 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
         )
         assert response.status_code == 201
         booking_id = response.json()["id"]
+
+        availability_params = {
+            "starts_on": starts_on.isoformat(),
+            "ends_on": ends_on.isoformat(),
+        }
+        partial_availability = client.get(
+            "/apartments/availability",
+            params=availability_params,
+        )
+        assert partial_availability.status_code == 200
+        assert partial_availability.json()[0]["available_beds"] == 1
+        assert partial_availability.json()[0]["is_fully_booked"] is False
+
+        second_bed_booking = client.post(
+            f"/apartments/{apartment_id}/bookings",
+            json={
+                "room_id": str(room_id),
+                "bed_number": 2,
+                "occupant_name": "Second Employee",
+                "gender": "Other",
+                "employee_id": "EMP-101",
+                "starts_on": starts_on.isoformat(),
+                "ends_on": ends_on.isoformat(),
+            },
+        )
+        assert second_bed_booking.status_code == 201
+        fully_booked = client.get(
+            "/apartments/availability",
+            params=availability_params,
+        )
+        assert fully_booked.status_code == 200
+        assert fully_booked.json()[0]["available_beds"] == 0
+        assert fully_booked.json()[0]["is_fully_booked"] is True
 
         conflict = client.post(
             f"/apartments/{apartment_id}/bookings",
@@ -253,6 +288,10 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
 
         cancelled = client.delete(f"/apartments/{apartment_id}/bookings/{booking_id}")
         assert cancelled.status_code == 204
+        second_cancelled = client.delete(
+            f"/apartments/{apartment_id}/bookings/{second_bed_booking.json()['id']}"
+        )
+        assert second_cancelled.status_code == 204
 
         available = client.get(
             f"/apartments/{apartment_id}/bookings",

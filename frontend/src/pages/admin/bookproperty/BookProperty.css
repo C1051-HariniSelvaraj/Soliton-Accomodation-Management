@@ -56,6 +56,40 @@
   margin-bottom: 0;
 }
 
+.book-property-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.book-property-date-range label {
+  display: grid;
+  min-width: 140px;
+  gap: 6px;
+  color: #536258;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.book-property-date-range input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.book-property-date-range input:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
 .book-property-search {
   display: grid;
   width: 280px;
@@ -132,6 +166,28 @@
   line-height: 1.5;
 }
 
+.book-property-availability-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 20px;
+  border-bottom: 1px solid #f0d7d2;
+  color: #963f36;
+  background: #fff8f7;
+  font-size: 10px;
+}
+
+.book-property-availability-error button {
+  padding: 5px 8px;
+  border: 1px solid #f0d7d2;
+  border-radius: 6px;
+  color: #963f36;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+}
+
 .book-property-count {
   flex: 0 0 auto;
   padding: 5px 9px;
@@ -165,6 +221,21 @@
   transform: translateY(-1px);
 }
 
+.book-property-card-container-full,
+.book-property-card-container-full:hover {
+  border-color: #d9ddda;
+  background: #f0f1f0;
+  box-shadow: none;
+}
+
+.book-property-card-container-full:hover {
+  transform: none;
+}
+
+.book-property-card-container-full .book-property-map-link {
+  color: #7f8782;
+}
+
 .book-property-card {
   display: grid;
   width: 100%;
@@ -180,9 +251,44 @@
   cursor: pointer;
 }
 
+.book-property-card-full,
+.book-property-card-full:hover {
+  color: #7f8782;
+  background: #f0f1f0;
+}
+
 .book-property-card:focus-visible {
   outline: 3px solid rgb(119 162 89 / 45%);
   outline-offset: -3px;
+}
+
+.book-property-card-full h3,
+.book-property-card-full .book-property-card-heading p,
+.book-property-card-full .book-property-card-flats {
+  color: #7f8782;
+}
+
+.book-property-card-full .book-property-card-icon {
+  border-color: #d9ddda;
+  color: #8d9590;
+  background: #e7eae8;
+}
+
+.book-property-card-full .book-property-amenities li {
+  border-color: #d9ddda;
+  color: #727a75;
+  background: #e7eae8;
+}
+
+.book-property-full-status {
+  width: fit-content;
+  padding: 5px 8px;
+  border: 1px solid #d9ddda;
+  border-radius: 6px;
+  color: #707873;
+  background: #e7eae8;
+  font-size: 9px;
+  font-weight: 650;
 }
 
 .book-property-card-heading {
@@ -389,6 +495,15 @@
 
   .book-property-filters .location-filter {
     width: 100%;
+  }
+
+  .book-property-date-range {
+    width: 100%;
+  }
+
+  .book-property-date-range label {
+    flex: 1;
+    min-width: min(140px, 100%);
   }
 
   .book-property-search {

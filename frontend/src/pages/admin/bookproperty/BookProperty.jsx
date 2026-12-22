@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react'
 import { BedDouble, Building2, CircleAlert, ExternalLink, LoaderCircle, MapPin, Search } from 'lucide-react'
-import { fetchApartments } from '../../../api/apartments.js'
+import { fetchApartmentAvailability, fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
 import BookApartmentDialog from './BookApartmentDialog.jsx'
 import SummaryCards from '../listings/summary cards/summarycard.jsx'
+import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../../utils/bookingDates.js'
 import './BookProperty.css'
 
 function BookProperty() {
   const [apartments, setApartments] = useState([])
+  const [availabilityResult, setAvailabilityResult] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [availabilityAttempt, setAvailabilityAttempt] = useState(0)
   const [selectedCity, setSelectedCity] = useState('')
   const [searchText, setSearchText] = useState('')
   const [selectedApartment, setSelectedApartment] = useState(null)
+  const [stayDates, setStayDates] = useState(createInitialBookingDates)
+  const { startsOn, endsOn } = stayDates
 
   useEffect(() => {
     const controller = new AbortController()
@@ -38,6 +43,51 @@ function BookProperty() {
     return () => controller.abort()
   }, [loadAttempt])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    const request = { startsOn, endsOn, attempt: availabilityAttempt }
+
+    fetchApartmentAvailability(startsOn, endsOn, { signal: controller.signal })
+      .then((results) => {
+        setAvailabilityResult({ ...request, results, error: '' })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setAvailabilityResult({ ...request, results: [], error: error.message })
+        }
+      })
+
+    return () => controller.abort()
+  }, [startsOn, endsOn, availabilityAttempt])
+
+  function handleStartsOnChange(event) {
+    const nextStartsOn = event.target.value
+    if (!nextStartsOn) {
+      return
+    }
+
+    setStayDates((currentDates) => ({
+      startsOn: nextStartsOn,
+      endsOn: currentDates.endsOn <= nextStartsOn
+        ? addOneDay(nextStartsOn)
+        : currentDates.endsOn,
+    }))
+  }
+
+  function handleEndsOnChange(event) {
+    const nextEndsOn = event.target.value
+    if (!nextEndsOn) {
+      return
+    }
+
+    setStayDates((currentDates) => ({
+      ...currentDates,
+      endsOn: nextEndsOn <= currentDates.startsOn
+        ? addOneDay(currentDates.startsOn)
+        : nextEndsOn,
+    }))
+  }
+
   const totalFlats = apartments.reduce((total, apartment) => total + apartment.total_flats, 0)
   const cities = [...new Set(apartments.map((apartment) => apartment.city))]
     .sort((firstCity, secondCity) => firstCity.localeCompare(secondCity))
@@ -46,6 +96,16 @@ function BookProperty() {
     (!selectedCity || apartment.city === selectedCity)
     && apartment.name.toLowerCase().includes(normalizedSearch)
   ))
+  const availabilityIsCurrent = availabilityResult?.startsOn === startsOn
+    && availabilityResult?.endsOn === endsOn
+    && availabilityResult?.attempt === availabilityAttempt
+  const availability = availabilityIsCurrent ? availabilityResult.results : []
+  const availabilityError = availabilityIsCurrent ? availabilityResult.error : ''
+  const isLoadingAvailability = !availabilityIsCurrent
+  const availabilityByApartmentId = new Map(
+    availability.map((item) => [item.apartment_id, item]),
+  )
+  const minCheckInDate = addOneDay(formatLocalDate(new Date()))
 
   return (
     <div className="book-property-layout">
@@ -68,6 +128,26 @@ function BookProperty() {
                 onChange={setSelectedCity}
                 selectedCity={selectedCity}
               />
+              <section aria-label="Availability dates" className="book-property-date-range">
+                <label>
+                  <span>Check-in</span>
+                  <input
+                    min={minCheckInDate}
+                    onChange={handleStartsOnChange}
+                    type="date"
+                    value={startsOn}
+                  />
+                </label>
+                <label>
+                  <span>Check-out</span>
+                  <input
+                    min={addOneDay(startsOn)}
+                    onChange={handleEndsOnChange}
+                    type="date"
+                    value={endsOn}
+                  />
+                </label>
+              </section>
               <label className="book-property-search" htmlFor="apartment-search">
                 <span>Search apartment name</span>
                 <span className="book-property-search-input">
@@ -96,14 +176,28 @@ function BookProperty() {
             <div className="book-property-results-heading">
               <div>
                 <h2 id="book-property-results-heading">Available properties</h2>
-                <p>Browse properties currently in the accommodation portfolio.</p>
+                <p>Fully booked properties are greyed out for the selected dates.</p>
               </div>
               {!isLoading && !loadError && (
                 <span className="book-property-count">
-                  {filteredApartments.length} found
+                  {isLoadingAvailability ? 'Checking availability…' : `${filteredApartments.length} found`}
                 </span>
               )}
             </div>
+
+            {availabilityError && (
+              <div className="book-property-availability-error" role="alert">
+                <span>Couldn’t check room availability: {availabilityError}</span>
+                <button
+                  onClick={() => {
+                    setAvailabilityAttempt((attempt) => attempt + 1)
+                  }}
+                  type="button"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
 
             {loadError ? (
               <div className="book-property-state book-property-error" role="alert">
@@ -140,52 +234,63 @@ function BookProperty() {
               </div>
             ) : (
               <div className="book-property-grid">
-                {filteredApartments.map((apartment) => (
-                  <article className="book-property-card-container" key={apartment.id}>
-                    <button
-                      aria-haspopup="dialog"
-                      aria-label={`Choose a bed at ${apartment.name}`}
-                      className="book-property-card"
-                      onClick={() => setSelectedApartment(apartment)}
-                      type="button"
+                {filteredApartments.map((apartment) => {
+                  const fullyBooked = availabilityByApartmentId.get(apartment.id)?.is_fully_booked
+                  return (
+                    <article
+                      className={`book-property-card-container${fullyBooked ? ' book-property-card-container-full' : ''}`}
+                      key={apartment.id}
                     >
-                      <div className="book-property-card-heading">
-                        <span className="book-property-card-icon">
-                          <Building2 aria-hidden="true" />
-                        </span>
-                        <div>
-                          <h3>{apartment.name}</h3>
-                          <p>
-                            <MapPin aria-hidden="true" />
-                            {apartment.address ? `${apartment.address}, ` : ''}{apartment.city}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="book-property-card-flats">
-                        <BedDouble aria-hidden="true" />
-                        <span>{apartment.total_flats} flats</span>
-                      </div>
-                      {apartment.amenities?.length > 0 && (
-                        <ul aria-label="Amenities" className="book-property-amenities">
-                          {apartment.amenities.map((amenity) => (
-                            <li key={amenity}>{amenity}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </button>
-                    {apartment.google_maps_link && (
-                      <a
-                        className="book-property-map-link"
-                        href={apartment.google_maps_link}
-                        rel="noopener noreferrer"
-                        target="_blank"
+                      <button
+                        aria-haspopup="dialog"
+                        aria-label={`${fullyBooked ? 'Fully booked for selected dates. View bookings at' : 'Choose a bed at'} ${apartment.name}`}
+                        className={`book-property-card${fullyBooked ? ' book-property-card-full' : ''}`}
+                        onClick={() => setSelectedApartment(apartment)}
+                        type="button"
                       >
-                        Open in Google Maps
-                        <ExternalLink aria-hidden="true" />
-                      </a>
-                    )}
-                  </article>
-                ))}
+                        <div className="book-property-card-heading">
+                          <span className="book-property-card-icon">
+                            <Building2 aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3>{apartment.name}</h3>
+                            <p>
+                              <MapPin aria-hidden="true" />
+                              {apartment.address ? `${apartment.address}, ` : ''}{apartment.city}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="book-property-card-flats">
+                          <BedDouble aria-hidden="true" />
+                          <span>{apartment.total_flats} flats</span>
+                        </div>
+                        {fullyBooked && (
+                          <span className="book-property-full-status">
+                            Fully booked for these dates
+                          </span>
+                        )}
+                        {apartment.amenities?.length > 0 && (
+                          <ul aria-label="Amenities" className="book-property-amenities">
+                            {apartment.amenities.map((amenity) => (
+                              <li key={amenity}>{amenity}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </button>
+                      {apartment.google_maps_link && (
+                        <a
+                          className="book-property-map-link"
+                          href={apartment.google_maps_link}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          Open in Google Maps
+                          <ExternalLink aria-hidden="true" />
+                        </a>
+                      )}
+                    </article>
+                  )
+                })}
               </div>
             )}
           </section>
@@ -194,6 +299,8 @@ function BookProperty() {
       {selectedApartment && (
         <BookApartmentDialog
           apartment={selectedApartment}
+          dates={stayDates}
+          onDatesChange={setStayDates}
           onClose={() => setSelectedApartment(null)}
         />
       )}

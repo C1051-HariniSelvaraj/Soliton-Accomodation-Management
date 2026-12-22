@@ -12,6 +12,7 @@ import {
   fetchApartment,
   fetchRoomBookings,
 } from '../../../api/apartments.js'
+import { addOneDay, formatLocalDate } from '../../../utils/bookingDates.js'
 import './BookApartmentDialog.css'
 
 const GENDER_OPTIONS = [
@@ -22,30 +23,10 @@ const GENDER_OPTIONS = [
   'Prefer not to say',
 ]
 
-function formatLocalDate(date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-function addOneDay(dateString) {
-  const [year, month, day] = dateString.split('-').map(Number)
-  const date = new Date(year, month - 1, day)
-  date.setDate(date.getDate() + 1)
-  return formatLocalDate(date)
-}
-
-function createInitialDates() {
-  const startsOn = addOneDay(formatLocalDate(new Date()))
-  return { startsOn, endsOn: addOneDay(startsOn) }
-}
-
-function BookApartmentDialog({ apartment, onClose }) {
+function BookApartmentDialog({ apartment, dates, onDatesChange, onClose }) {
   const dialogRef = useRef(null)
   const [details, setDetails] = useState(null)
   const [bookings, setBookings] = useState([])
-  const [dates, setDates] = useState(createInitialDates)
   const [isLoadingDetails, setIsLoadingDetails] = useState(true)
   const [isLoadingBookings, setIsLoadingBookings] = useState(true)
   const [detailsError, setDetailsError] = useState('')
@@ -122,7 +103,7 @@ function BookApartmentDialog({ apartment, onClose }) {
       return
     }
 
-    setDates((currentDates) => ({
+    onDatesChange((currentDates) => ({
       startsOn: nextStartsOn,
       endsOn: currentDates.endsOn <= nextStartsOn
         ? addOneDay(nextStartsOn)
@@ -140,7 +121,7 @@ function BookApartmentDialog({ apartment, onClose }) {
       return
     }
 
-    setDates((currentDates) => ({
+    onDatesChange((currentDates) => ({
       ...currentDates,
       endsOn: nextEndsOn <= currentDates.startsOn
         ? addOneDay(currentDates.startsOn)

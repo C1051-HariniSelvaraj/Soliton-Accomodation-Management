@@ -78,7 +78,7 @@ async def handle_unexpected_error(request: Request, error: Exception) -> JSONRes
 
 
 app.include_router(apartment_router)
+app.include_router(room_booking_router)
 app.include_router(get_apartment_router)
 app.include_router(update_apartment_router)
 app.include_router(delete_apartment_router)
-app.include_router(room_booking_router)

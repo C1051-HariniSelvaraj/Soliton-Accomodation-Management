@@ -85,6 +85,12 @@ export async function fetchRoomBookings(apartmentId, startsOn, endsOn, { signal 
   return readResponse(response)
 }
 
+export async function fetchApartmentAvailability(startsOn, endsOn, { signal } = {}) {
+  const query = new URLSearchParams({ starts_on: startsOn, ends_on: endsOn })
+  const response = await fetch(`${API_BASE_URL}/apartments/availability?${query}`, { signal })
+  return readResponse(response)
+}
+
 export async function createRoomBooking(apartmentId, booking) {
   const response = await fetch(
     `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}/bookings`,

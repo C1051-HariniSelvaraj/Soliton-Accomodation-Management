@@ -5,6 +5,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models import RoomBooking
+from app.schemas.apartment_availability import ApartmentAvailabilityRead
 from app.schemas.room_booking import RoomBookingCreate
 from app.services.roombookings import (
     ApartmentNotFoundError,
@@ -14,7 +15,23 @@ from app.services.roombookings import (
 )
 from app.services.roombookings import cancel_room_booking as cancel_room_booking_record
 from app.services.roombookings import create_room_booking as create_room_booking_record
+from app.services.roombookings import (
+    list_apartment_availability as list_apartment_availability_records,
+)
 from app.services.roombookings import list_room_bookings as list_room_booking_records
+
+
+def list_apartment_availability(
+    db: Session,
+    starts_on: date,
+    ends_on: date,
+) -> list[ApartmentAvailabilityRead]:
+    if ends_on <= starts_on:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Check-out date must be after check-in date",
+        )
+    return list_apartment_availability_records(db, starts_on, ends_on)
 
 
 def list_room_bookings(
