@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  ArrowLeft,
   BedDouble,
   CircleAlert,
   LoaderCircle,
   MapPin,
-  X,
 } from 'lucide-react'
 import {
   cancelRoomBooking,
@@ -57,8 +57,10 @@ function BookApartmentDialog({ apartment, onClose }) {
   const [gender, setGender] = useState('')
   const [employeeId, setEmployeeId] = useState('')
   const [actionError, setActionError] = useState('')
+  const [cancelError, setCancelError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [cancellingBookingId, setCancellingBookingId] = useState(null)
+  const [bookingToCancel, setBookingToCancel] = useState(null)
   const { startsOn, endsOn } = dates
   const dateRangeValid = endsOn > startsOn
   const minCheckInDate = addOneDay(formatLocalDate(new Date()))
@@ -184,14 +186,15 @@ function BookApartmentDialog({ apartment, onClose }) {
   }
 
   async function handleCancelBooking(bookingId) {
-    setActionError('')
+    setCancelError('')
     setCancellingBookingId(bookingId)
     try {
       await cancelRoomBooking(apartment.id, bookingId)
+      setBookingToCancel(null)
       setIsLoadingBookings(true)
       setAvailabilityAttempt((attempt) => attempt + 1)
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Unable to cancel this booking.')
+      setCancelError(error instanceof Error ? error.message : 'Unable to cancel this booking.')
     } finally {
       setCancellingBookingId(null)
     }
@@ -229,12 +232,12 @@ function BookApartmentDialog({ apartment, onClose }) {
           </p>
         </div>
         <button
-          aria-label="Close booking dialog"
+          aria-label="Back to properties"
           className="book-apartment-close"
           onClick={() => dialogRef.current?.close()}
           type="button"
         >
-          <X aria-hidden="true" />
+          <ArrowLeft aria-hidden="true" />
         </button>
       </header>
 
@@ -324,45 +327,59 @@ function BookApartmentDialog({ apartment, onClose }) {
                             const isSelected = selectedBed?.roomId === room.id
                               && selectedBed.bedNumber === bedNumber
                             const bedLabel = `Bed ${bedNumber}, ${room.room_label}, Flat ${flat.flat_number}`
+                            const occupantLabel = booking
+                              ? `${booking.occupant_name}, ${booking.employee_id}, ${booking.gender}, ${booking.starts_on} to ${booking.ends_on}`
+                              : undefined
 
                             return (
                               <div className="booking-bed-slot" key={bedNumber}>
-                                <button
-                                  aria-label={`${bedLabel}: ${booking ? 'booked' : 'available'}`}
-                                  aria-pressed={isSelected}
-                                  className={`booking-bed${booking ? ' booking-bed-booked' : ''}${isSelected ? ' booking-bed-selected' : ''}`}
-                                  disabled={Boolean(booking) || !dateRangeValid || isLoadingBookings}
-                                  onClick={() => {
-                                    setSelectedBed({
-                                      roomId: room.id,
-                                      bedNumber,
-                                      roomLabel: room.room_label,
-                                      flatNumber: flat.flat_number,
-                                    })
-                                    setActionError('')
-                                  }}
-                                  type="button"
+                                <div
+                                  aria-label={occupantLabel}
+                                  className="booking-bed-control"
+                                  role="group"
+                                  tabIndex={booking ? 0 : undefined}
                                 >
-                                  <BedDouble aria-hidden="true" />
-                                  <span>Bed {bedNumber}</span>
-                                </button>
+                                  <button
+                                    aria-label={`${bedLabel}: ${booking ? 'booked' : 'available'}`}
+                                    aria-pressed={isSelected}
+                                    className={`booking-bed${booking ? ' booking-bed-booked' : ''}${isSelected ? ' booking-bed-selected' : ''}`}
+                                    disabled={Boolean(booking) || !dateRangeValid || isLoadingBookings}
+                                    onClick={() => {
+                                      setSelectedBed({
+                                        roomId: room.id,
+                                        bedNumber,
+                                        roomLabel: room.room_label,
+                                        flatNumber: flat.flat_number,
+                                      })
+                                      setActionError('')
+                                    }}
+                                    type="button"
+                                  >
+                                    <BedDouble aria-hidden="true" />
+                                    <span>Bed {bedNumber}</span>
+                                  </button>
+                                  {booking && (
+                                    <div aria-hidden="true" className="booking-bed-tooltip">
+                                      <span>
+                                        {booking.occupant_name} · {booking.employee_id}
+                                      </span>
+                                      <span>{booking.gender}</span>
+                                      <span>{booking.starts_on} to {booking.ends_on}</span>
+                                    </div>
+                                  )}
+                                </div>
                                 {booking && (
-                                  <div className="booking-bed-occupant">
-                                    <span>
-                                      {booking.occupant_name} · {booking.employee_id}
-                                    </span>
-                                    <span>{booking.gender}</span>
-                                    <span>{booking.starts_on} to {booking.ends_on}</span>
-                                    <button
-                                      disabled={cancellingBookingId === booking.id}
-                                      onClick={() => handleCancelBooking(booking.id)}
-                                      type="button"
-                                    >
-                                      {cancellingBookingId === booking.id
-                                        ? 'Cancelling…'
-                                        : 'Cancel booking'}
-                                    </button>
-                                  </div>
+                                  <button
+                                    className="booking-cancel-booking"
+                                    disabled={Boolean(cancellingBookingId)}
+                                    onClick={() => {
+                                      setCancelError('')
+                                      setBookingToCancel(booking)
+                                    }}
+                                    type="button"
+                                  >
+                                    Cancel booking
+                                  </button>
                                 )}
                               </div>
                             )
@@ -375,6 +392,47 @@ function BookApartmentDialog({ apartment, onClose }) {
               )}
             </section>
           ))}
+        </div>
+      )}
+
+      {bookingToCancel && (
+        <div className="booking-cancel-overlay">
+          <section
+            aria-describedby="booking-cancel-description"
+            aria-labelledby="booking-cancel-heading"
+            aria-modal="true"
+            className="booking-cancel-confirmation"
+            role="alertdialog"
+          >
+            <h3 id="booking-cancel-heading">Cancel this booking?</h3>
+            <p id="booking-cancel-description">
+              Cancel {bookingToCancel.occupant_name}’s booking
+              ({bookingToCancel.employee_id}) from {bookingToCancel.starts_on} to{' '}
+              {bookingToCancel.ends_on}? This will make the bed available again.
+            </p>
+            {cancelError && <p className="booking-cancel-error" role="alert">{cancelError}</p>}
+            <div className="booking-cancel-actions">
+              <button
+                className="booking-cancel-confirm"
+                disabled={cancellingBookingId === bookingToCancel.id}
+                onClick={() => handleCancelBooking(bookingToCancel.id)}
+                type="button"
+              >
+                {cancellingBookingId === bookingToCancel.id
+                  ? 'Cancelling…'
+                  : 'Confirm cancellation'}
+              </button>
+              <button
+                autoFocus
+                className="booking-cancel-keep"
+                disabled={Boolean(cancellingBookingId)}
+                onClick={() => setBookingToCancel(null)}
+                type="button"
+              >
+                Keep booking
+              </button>
+            </div>
+          </section>
         </div>
       )}
 
