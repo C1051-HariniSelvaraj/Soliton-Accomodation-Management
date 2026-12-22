@@ -7,7 +7,7 @@ import {
   MapPin,
 } from 'lucide-react'
 import { fetchApartment, fetchRoomBookings } from '../../../../../api/apartments.js'
-import { addOneDay, formatLocalDate } from '../../../../../utils/bookingDates.js'
+import { addOneDay, formatLocalDate } from '../../../../../shared/utils/bookingDates.js'
 import BedGrid from '../BedGrid/BedGrid.jsx'
 import BookingForm from '../BookingForm/BookingForm.jsx'
 import './BookApartmentDialog.css'

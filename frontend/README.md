@@ -5,7 +5,10 @@
 Set `VITE_APP_ROLE` to `admin`, `employee`, or `superadmin` in your local `.env` file. For
 development superadmin mode, also set `VITE_SUPERADMIN_EMAIL` to the simulated user's email.
 Superadmin sees Properties, Book a property, and Employee view links together. The Employee
-view is reserved for a separate employee booking page.
+view lists admin-posted properties with location, property-name, and check-in/check-out
+availability filters.
+
+The sidebar starts collapsed. Use the top-left menu button to open or close it.
 
 Vite reads environment variables at startup, so restart the development server after changing
 the role or email. These settings are honored only by Vite's development server; production

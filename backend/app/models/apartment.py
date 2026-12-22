@@ -18,6 +18,10 @@ class Apartment(Base):
     __tablename__ = "apartments"
     __table_args__ = (
         CheckConstraint("total_flats >= 0", name="ck_apartments_total_flats_non_negative"),
+        CheckConstraint(
+            "gender_policy IN ('Any', 'Female', 'Male')",
+            name="ck_apartments_gender_policy",
+        ),
         Index("ix_apartments_city", "city"),
         Index("uq_apartments_name_ci", text("lower(trim(name))"), unique=True),
     )
@@ -32,6 +36,12 @@ class Apartment(Base):
     google_maps_link: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     city: Mapped[str] = mapped_column(String(100), nullable=False)
     total_flats: Mapped[int] = mapped_column(nullable=False)
+    gender_policy: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="Any",
+        server_default=text("'Any'"),
+    )
     amenities: Mapped[list[str]] = mapped_column(
         JSON,
         nullable=False,

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import (
@@ -66,13 +67,43 @@ def _validate_google_maps_url(url: AnyHttpUrl) -> AnyHttpUrl:
 
 
 class ApartmentFlatCreate(BaseModel):
+    flat_name: str | None = Field(default=None, min_length=1, max_length=50)
     twin_sharing_bedrooms: int = Field(ge=0)
     single_sharing_bedrooms: int = Field(ge=0)
+    room_names: list[str] | None = Field(default=None, max_length=100)
+
+    @field_validator("flat_name")
+    @classmethod
+    def clean_flat_name(cls, flat_name: str | None) -> str | None:
+        if flat_name is None:
+            return None
+        normalized = flat_name.strip()
+        if not normalized:
+            raise ValueError("Flat names cannot be blank")
+        return normalized
+
+    @field_validator("room_names")
+    @classmethod
+    def clean_room_names(cls, room_names: list[str] | None) -> list[str] | None:
+        if room_names is None:
+            return None
+
+        normalized = [room_name.strip() for room_name in room_names]
+        if any(not room_name for room_name in normalized):
+            raise ValueError("Room names cannot be blank")
+        if any(len(room_name) > 50 for room_name in normalized):
+            raise ValueError("Room names cannot exceed 50 characters")
+        if len({room_name.casefold() for room_name in normalized}) != len(normalized):
+            raise ValueError("Room names must be unique within each flat")
+        return normalized
 
     @model_validator(mode="after")
     def validate_bedrooms(self) -> "ApartmentFlatCreate":
-        if self.twin_sharing_bedrooms + self.single_sharing_bedrooms < 1:
+        bedroom_count = self.twin_sharing_bedrooms + self.single_sharing_bedrooms
+        if bedroom_count < 1:
             raise ValueError("Each flat must have at least one bedroom")
+        if self.room_names is not None and len(self.room_names) != bedroom_count:
+            raise ValueError("The number of room names must match the bedroom count")
         return self
 
 
@@ -81,6 +112,7 @@ class ApartmentCreate(BaseModel):
     google_maps_link: AnyHttpUrl
     city: str = Field(min_length=1, max_length=100)
     total_flats: int = Field(ge=0)
+    gender_policy: Literal["Any", "Female", "Male"] = "Any"
     amenities: list[str] = Field(default_factory=list, max_length=50)
     room_instructions: str | None = Field(default=None, max_length=5000)
     created_by: UUID | None = None
@@ -105,6 +137,12 @@ class ApartmentCreate(BaseModel):
     def validate_flats(self) -> "ApartmentCreate":
         if self.flats is not None and len(self.flats) != self.total_flats:
             raise ValueError("The number of flat details must match total_flats")
+        flat_names = [
+            (flat.flat_name or f"Flat {flat_index}").casefold()
+            for flat_index, flat in enumerate(self.flats or [], start=1)
+        ]
+        if len(flat_names) != len(set(flat_names)):
+            raise ValueError("Flat names must be unique within the property")
         return self
 
 
@@ -113,6 +151,7 @@ class ApartmentUpdate(BaseModel):
     google_maps_link: AnyHttpUrl | None = None
     city: str | None = Field(default=None, min_length=1, max_length=100)
     total_flats: int | None = Field(default=None, ge=0)
+    gender_policy: Literal["Any", "Female", "Male"] | None = None
     amenities: list[str] | None = Field(default=None, max_length=50)
     room_instructions: str | None = Field(default=None, max_length=5000)
 
@@ -153,6 +192,7 @@ class ApartmentRead(BaseModel):
     google_maps_link: AnyHttpUrl | None
     city: str
     total_flats: int
+    gender_policy: Literal["Any", "Female", "Male"]
     amenities: list[str]
     room_instructions: str | None
     created_by: UUID | None

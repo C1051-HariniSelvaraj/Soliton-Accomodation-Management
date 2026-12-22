@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { BedDouble, Building2, CircleAlert, ExternalLink, LoaderCircle, MapPin, Search } from 'lucide-react'
 import { fetchApartmentAvailability, fetchApartments } from '../../../api/apartments.js'
-import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
+import LocationFilter from '../../../components/filters/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
-import { useCurrentRole } from '../../../hooks/useCurrentRole.jsx'
+import { useCurrentRole } from '../../../shared/hooks/useCurrentRole.jsx'
 import BookApartmentDialog from './apartmentbooking/BookApartmentDialog/BookApartmentDialog.jsx'
 import SummaryCards from '../listings/summary cards/summarycard.jsx'
-import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../../utils/bookingDates.js'
+import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../../shared/utils/bookingDates.js'
 import './BookProperty.css'
 
 function BookProperty() {
-  const { role } = useCurrentRole()
+  const { role, isSidebarOpen } = useCurrentRole()
   const [apartments, setApartments] = useState([])
   const [availabilityResult, setAvailabilityResult] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -120,7 +120,7 @@ function BookProperty() {
   }
 
   return (
-    <div className="book-property-layout">
+    <div className={`book-property-layout ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
       <Sidebar activePage="book-property" />
       <main className="book-property-main" id="main-content">
         <div className="book-property-content">

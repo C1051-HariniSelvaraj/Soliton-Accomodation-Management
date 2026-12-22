@@ -112,6 +112,24 @@
   color: #94a38f;
 }
 
+.property-gender-policy {
+  display: inline-flex;
+  width: fit-content;
+  margin: 10px 0 0 23px;
+  padding: 5px 8px;
+  border: 1px solid #e0ead8;
+  border-radius: 6px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.property-gender-policy-female,
+.property-gender-policy-male {
+  border-color: #e4e6d8;
+}
+
 .property-map-link {
   display: inline-flex;
   margin: 8px 0 0 23px;

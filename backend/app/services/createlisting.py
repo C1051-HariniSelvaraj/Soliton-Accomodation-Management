@@ -10,6 +10,15 @@ class DuplicateApartmentNameError(ValueError):
     pass
 
 
+def _default_room_name(index: int) -> str:
+    suffix = ""
+    number = index + 1
+    while number:
+        number, remainder = divmod(number - 1, 26)
+        suffix = chr(65 + remainder) + suffix
+    return f"Room {suffix}"
+
+
 def create_apartment(db: Session, apartment_data: ApartmentCreate) -> Apartment:
     normalized_name = apartment_data.name.strip().lower()
     existing_apartment_id = db.scalar(
@@ -25,17 +34,20 @@ def create_apartment(db: Session, apartment_data: ApartmentCreate) -> Apartment:
     apartment = Apartment(**apartment_values)
 
     for flat_index, flat_data in enumerate(apartment_data.flats or [], start=1):
-        rooms = [
-            Room(room_label=f"Twin {room_index}", capacity=2)
-            for room_index in range(1, flat_data.twin_sharing_bedrooms + 1)
-        ]
-        rooms.extend(
-            Room(room_label=f"Single {room_index}", capacity=1)
-            for room_index in range(1, flat_data.single_sharing_bedrooms + 1)
+        room_capacities = (
+            [2] * flat_data.twin_sharing_bedrooms
+            + [1] * flat_data.single_sharing_bedrooms
         )
+        room_names = flat_data.room_names or [
+            _default_room_name(index) for index in range(len(room_capacities))
+        ]
+        rooms = [
+            Room(room_label=room_names[index], capacity=capacity)
+            for index, capacity in enumerate(room_capacities)
+        ]
         apartment.flats.append(
             Flat(
-                flat_number=str(flat_index),
+                flat_number=flat_data.flat_name or f"Flat {flat_index}",
                 flat_type="Shared accommodation",
                 bedrooms=len(rooms),
                 rooms=rooms,

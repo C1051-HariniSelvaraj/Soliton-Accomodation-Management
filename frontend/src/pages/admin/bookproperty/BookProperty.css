@@ -6,7 +6,16 @@
 
 .book-property-main {
   min-height: 100vh;
+  margin-left: 0;
+  transition: margin-left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-property-layout.sidebar-open .book-property-main {
   margin-left: 244px;
+}
+
+.book-property-layout.sidebar-closed .book-property-content {
+  padding-top: 68px;
 }
 
 .book-property-content {
@@ -468,13 +477,13 @@
 }
 
 @media (max-width: 1150px) {
-  .book-property-main {
+  .book-property-layout.sidebar-open .book-property-main {
     margin-left: 210px;
   }
 }
 
 @media (max-width: 680px) {
-  .book-property-main {
+  .book-property-layout.sidebar-open .book-property-main {
     margin-left: 0;
   }
 

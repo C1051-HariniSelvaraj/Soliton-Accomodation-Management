@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Building2, CircleAlert, LoaderCircle, MapPin, Search } from 'lucide-react'
 import { fetchApartments } from '../../../api/apartments.js'
-import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
+import LocationFilter from '../../../components/filters/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
-import { useCurrentRole } from '../../../hooks/useCurrentRole.jsx'
+import { useCurrentRole } from '../../../shared/hooks/useCurrentRole.jsx'
 import CreateListing from '../createalisting/createlisting.jsx'
 import GetAListing from '../getalisting/getalisting.jsx'
 import SummaryCards from './summary cards/summarycard.jsx'
 import './listings.css'
 
 function Listings() {
-  const { role } = useCurrentRole()
+  const { role, isSidebarOpen } = useCurrentRole()
   const [apartments, setApartments] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -89,7 +89,7 @@ function Listings() {
   }
 
   return (
-    <div className="admin-layout">
+    <div className={`admin-layout ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
       <Sidebar />
 
       <main className="main-content" id="main-content">

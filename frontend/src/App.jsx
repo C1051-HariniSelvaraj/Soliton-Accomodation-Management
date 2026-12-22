@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import BookProperty from './pages/admin/bookproperty/BookProperty.jsx'
+import EmployeeProperties from './pages/employee/EmployeeProperties.jsx'
 import Listings from './pages/admin/listings/listings.jsx'
-import Sidebar from './components/sidebar/Sidebar.jsx'
-import CurrentRoleProvider from './hooks/CurrentRoleProvider.jsx'
-import { useCurrentRole } from './hooks/useCurrentRole.jsx'
+import CurrentRoleProvider from './shared/hooks/CurrentRoleProvider.jsx'
+import { useCurrentRole } from './shared/hooks/useCurrentRole.jsx'
 
 function getRequestedPage() {
   if (window.location.hash === '#book-property') {
@@ -39,25 +39,6 @@ function canViewPage(role, page) {
   return page === 'employee-view'
 }
 
-function EmployeeView() {
-  return (
-    <div className="book-property-layout">
-      <Sidebar activePage="employee-view" />
-      <main className="book-property-main" id="main-content">
-        <div className="book-property-content">
-          <header className="book-property-heading">
-            <p className="eyebrow">EMPLOYEE</p>
-            <h1>Employee view</h1>
-            <p className="page-description">
-              This view is reserved for a separate employee booking page.
-            </p>
-          </header>
-        </div>
-      </main>
-    </div>
-  )
-}
-
 function AppContent() {
   const { role } = useCurrentRole()
   const [currentPage, setCurrentPage] = useState(() => getDefaultPageForRole(role))
@@ -86,7 +67,7 @@ function AppContent() {
     return <BookProperty />
   }
   if (currentPage === 'employee-view') {
-    return <EmployeeView />
+    return <EmployeeProperties />
   }
   return <Listings />
 }

@@ -142,6 +142,11 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
                 {apartment.city}
               </span>
             </p>
+            <span className={`property-gender-policy property-gender-policy-${apartment.gender_policy?.toLowerCase() || 'any'}`}>
+              {apartment.gender_policy === 'Any'
+                ? 'Any gender'
+                : `${apartment.gender_policy} accommodation`}
+            </span>
             {apartment.google_maps_link && (
               <a
                 className="property-map-link"
@@ -189,7 +194,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
                     <article className="property-flat-card" key={flat.id}>
                       <div className="property-flat-card-heading">
                         <div className="property-flat-title">
-                          <h4>Flat {flat.flat_number}</h4>
+                          <h4>{flat.flat_number}</h4>
                           <span className="property-flat-type">{flat.flat_type}</span>
                         </div>
                         <div className="property-flat-stats">

@@ -15,8 +15,8 @@ function BedGrid({
   return (
     <div className="booking-flats">
       {flats.map((flat) => (
-        <section aria-label={`Flat ${flat.flat_number}`} className="booking-flat" key={flat.id}>
-          <h3>Flat {flat.flat_number}</h3>
+        <section aria-label={flat.flat_number} className="booking-flat" key={flat.id}>
+          <h3>{flat.flat_number}</h3>
           {flat.rooms.length === 0 ? (
             <p className="booking-no-rooms">No bedrooms are recorded for this flat.</p>
           ) : (
@@ -39,7 +39,7 @@ function BedGrid({
                         const booking = bookingByBed.get(bedNumber)
                         const isSelected = selectedBed?.roomId === room.id
                           && selectedBed.bedNumber === bedNumber
-                        const bedLabel = `Bed ${bedNumber}, ${room.room_label}, Flat ${flat.flat_number}`
+                        const bedLabel = `Bed ${bedNumber}, ${room.room_label}, ${flat.flat_number}`
                         const occupantLabel = booking
                           ? `${booking.occupant_name}, ${booking.employee_id}, ${booking.gender}, ${booking.starts_on} to ${booking.ends_on}`
                           : undefined

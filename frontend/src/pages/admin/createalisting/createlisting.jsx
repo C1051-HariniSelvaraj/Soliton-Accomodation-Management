@@ -4,18 +4,32 @@ import { createApartment, updateApartment } from '../../../api/apartments.js'
 import MultiSelect from '../../../components/multi-select/MultiSelect.jsx'
 import './createlistings.css'
 
-const createEmptyFlat = () => ({
+function defaultRoomName(index) {
+  let suffix = ''
+  let number = index + 1
+  while (number > 0) {
+    number -= 1
+    suffix = String.fromCharCode(65 + (number % 26)) + suffix
+    number = Math.floor(number / 26)
+  }
+  return `Room ${suffix}`
+}
+
+const createEmptyFlat = (index = 1) => ({
+  flatName: `Flat ${index}`,
   twinSharingBedrooms: '0',
   singleSharingBedrooms: '0',
+  roomNames: [],
 })
 
 const createEmptyForm = (createdBy = '') => ({
   name: '',
   googleMapsLink: '',
   city: '',
+  genderPolicy: 'Any',
   amenities: [],
   roomInstructions: '',
-  flats: [createEmptyFlat()],
+  flats: [createEmptyFlat(1)],
   createdBy,
 })
 
@@ -24,11 +38,14 @@ function createFormFromApartment(apartment) {
     name: apartment.name,
     googleMapsLink: apartment.google_maps_link || '',
     city: apartment.city,
+    genderPolicy: apartment.gender_policy || 'Any',
     amenities: apartment.amenities || [],
     roomInstructions: apartment.room_instructions || '',
     flats: (apartment.flats || []).map((flat) => ({
+      flatName: flat.flat_number,
       twinSharingBedrooms: String(flat.rooms.filter((room) => room.capacity === 2).length),
       singleSharingBedrooms: String(flat.rooms.filter((room) => room.capacity === 1).length),
+      roomNames: flat.rooms.map((room) => room.room_label),
     })),
     createdBy: apartment.created_by || '',
   }
@@ -59,8 +76,48 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
     setForm((currentForm) => ({
       ...currentForm,
       flats: currentForm.flats.map((flat, flatIndex) =>
-        flatIndex === index ? { ...flat, [name]: value } : flat,
+        flatIndex === index
+          ? {
+            ...flat,
+            [name]: value,
+            ...(name === 'twinSharingBedrooms' || name === 'singleSharingBedrooms'
+              ? {
+                roomNames: Array.from(
+                  {
+                    length: Number(
+                      name === 'twinSharingBedrooms'
+                        ? value
+                        : flat.twinSharingBedrooms,
+                    ) + Number(
+                      name === 'singleSharingBedrooms'
+                        ? value
+                        : flat.singleSharingBedrooms,
+                    ),
+                  },
+                  (_, roomIndex) => flat.roomNames[roomIndex] || defaultRoomName(roomIndex),
+                ),
+              }
+              : {}),
+          }
+          : flat,
       ),
+    }))
+    setFormError('')
+  }
+
+  function handleRoomNameChange(flatIndex, roomIndex, value) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      flats: currentForm.flats.map((flat, index) => (
+        index === flatIndex
+          ? {
+            ...flat,
+            roomNames: flat.roomNames.map((roomName, index) => (
+              index === roomIndex ? value : roomName
+            )),
+          }
+          : flat
+      )),
     }))
     setFormError('')
   }
@@ -77,8 +134,10 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
     let flatDetails = []
     if (!isEditing) {
       flatDetails = form.flats.map((flat) => ({
+        flat_name: flat.flatName.trim(),
         twin_sharing_bedrooms: Number(flat.twinSharingBedrooms),
         single_sharing_bedrooms: Number(flat.singleSharingBedrooms),
+        room_names: flat.roomNames.map((roomName) => roomName.trim()),
       }))
       if (flatDetails.some((flat) =>
         flat.twin_sharing_bedrooms + flat.single_sharing_bedrooms < 1,
@@ -96,6 +155,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
           name: form.name.trim(),
           google_maps_link: form.googleMapsLink.trim() || null,
           city: form.city.trim(),
+          gender_policy: form.genderPolicy,
           amenities: form.amenities,
           room_instructions: form.roomInstructions.trim() || null,
         })
@@ -105,6 +165,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
           name: form.name.trim(),
           google_maps_link: form.googleMapsLink.trim(),
           city: form.city.trim(),
+          gender_policy: form.genderPolicy,
           amenities: form.amenities,
           room_instructions: form.roomInstructions.trim() || null,
           total_flats: flatDetails.length,
@@ -233,6 +294,23 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
               />
             </div>
 
+            <div className="field-group">
+              <label htmlFor="property-gender-policy">Accommodation for</label>
+              <select
+                id="property-gender-policy"
+                name="genderPolicy"
+                onChange={handleChange}
+                value={form.genderPolicy}
+              >
+                <option value="Any">Any gender</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+              <span className="field-hint">
+                Choose which employees this property is intended to accommodate.
+              </span>
+            </div>
+
             <section aria-labelledby="flat-details-heading" className="flat-details">
               <div className="flat-details-heading">
                 <div>
@@ -240,7 +318,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
                   <p>
                     {isEditing
                       ? 'Existing flat and bedroom details are shown for reference and will not be changed.'
-                      : 'Add each flat and enter its bedroom sharing counts.'}
+                      : 'Name each flat and room, then enter its bedroom sharing counts.'}
                   </p>
                 </div>
                 {!isEditing && (
@@ -249,7 +327,12 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
                     onClick={() => {
                       setForm((currentForm) => ({
                         ...currentForm,
-                        flats: [...currentForm.flats, createEmptyFlat()],
+                        flats: [...currentForm.flats, createEmptyFlat(
+                          currentForm.flats.reduce((highest, flat) => {
+                            const match = flat.flatName.match(/^Flat\s+(\d+)$/i)
+                            return match ? Math.max(highest, Number(match[1])) : highest
+                          }, 0) + 1,
+                        )],
                       }))
                       setFormError('')
                     }}
@@ -267,8 +350,22 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
                 )}
                 {form.flats.map((flat, index) => (
                   <fieldset className="flat-detail-card" key={index}>
-                    <legend>Flat {index + 1}</legend>
+                    <legend>{flat.flatName || `Flat ${index + 1}`}</legend>
                     <div className="flat-detail-fields">
+                      <div className="field-group">
+                        <label htmlFor={`flat-${index}-name`}>Flat name</label>
+                        <input
+                          id={`flat-${index}-name`}
+                          maxLength={50}
+                          disabled={isEditing}
+                          name="flatName"
+                          onChange={(event) =>
+                            handleFlatChange(index, event.target.name, event.target.value)
+                          }
+                          required
+                          value={flat.flatName}
+                        />
+                      </div>
                       <div className="field-group">
                         <label htmlFor={`flat-${index}-twin`}>
                           Twin-sharing bedrooms
@@ -306,6 +403,31 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
                         />
                       </div>
                     </div>
+                    {(Number(flat.twinSharingBedrooms) + Number(flat.singleSharingBedrooms)) > 0 && (
+                      <div className="flat-room-names">
+                        <p className="flat-room-names-heading">Room names</p>
+                        {flat.roomNames.map((roomName, roomIndex) => {
+                          const capacity = roomIndex < Number(flat.twinSharingBedrooms) ? 2 : 1
+                          return (
+                            <div className="field-group" key={roomIndex}>
+                              <label htmlFor={`flat-${index}-room-${roomIndex}`}>
+                                Room {roomIndex + 1} · {capacity} {capacity === 1 ? 'person' : 'people'}
+                              </label>
+                              <input
+                                id={`flat-${index}-room-${roomIndex}`}
+                                maxLength={50}
+                                disabled={isEditing}
+                                onChange={(event) =>
+                                  handleRoomNameChange(index, roomIndex, event.target.value)
+                                }
+                                required
+                                value={roomName}
+                              />
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
                     {!isEditing && form.flats.length > 1 && (
                       <button
                         className="remove-flat-button"

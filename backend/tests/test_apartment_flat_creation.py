@@ -16,6 +16,7 @@ from app.schemas.apartment import (
 )
 from app.services.createlisting import DuplicateApartmentNameError, create_apartment
 from app.services.getlisting import find_apartment
+from app.services.updatelisting import update_apartment_record
 
 
 def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
@@ -43,6 +44,7 @@ def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
 
         assert stored_apartment is not None
         assert stored_apartment.total_flats == 1
+        assert stored_apartment.gender_policy == "Any"
         assert stored_apartment.google_maps_link == "https://maps.google.com/?q=Cedar+Grove"
         assert stored_apartment.amenities == [
             "Food included",
@@ -60,7 +62,12 @@ def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
         assert str(detail.google_maps_link) == "https://maps.google.com/?q=Cedar+Grove"
         assert detail.amenities == ["Food included", "Breakfast included", "Pet-friendly"]
         assert detail.room_instructions == "Keep the room tidy.\nDo not smoke indoors."
-        assert detail.flats[0].flat_number == "1"
+        assert detail.flats[0].flat_number == "Flat 1"
+        assert sorted(room.room_label for room in detail.flats[0].rooms) == [
+            "Room A",
+            "Room B",
+            "Room C",
+        ]
         assert sorted(room.capacity for room in detail.flats[0].rooms) == [1, 2, 2]
 
     engine.dispose()
@@ -98,6 +105,117 @@ def test_create_apartment_rejects_flat_without_bedrooms() -> None:
         )
 
 
+def test_create_apartment_persists_custom_flat_room_names_and_gender_policy() -> None:
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+
+    apartment_data = ApartmentCreate(
+        name="North House",
+        google_maps_link="https://maps.google.com/?q=North+House",
+        city="Bengaluru",
+        total_flats=1,
+        gender_policy="Female",
+        flats=[
+            {
+                "flat_name": "Garden flat",
+                "twin_sharing_bedrooms": 1,
+                "single_sharing_bedrooms": 1,
+                "room_names": ["Twin room", "Single room"],
+            }
+        ],
+    )
+
+    with Session(engine) as db:
+        apartment = create_apartment(db, apartment_data)
+        stored_apartment = find_apartment(db, apartment.id)
+
+        assert stored_apartment is not None
+        assert stored_apartment.gender_policy == "Female"
+        assert stored_apartment.flats[0].flat_number == "Garden flat"
+        assert [(room.room_label, room.capacity) for room in stored_apartment.flats[0].rooms] == [
+            ("Twin room", 2),
+            ("Single room", 1),
+        ]
+        detail = ApartmentDetailRead.model_validate(stored_apartment)
+        assert detail.gender_policy == "Female"
+
+    engine.dispose()
+
+
+def test_apartment_gender_policy_can_be_updated() -> None:
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+
+    with Session(engine) as db:
+        apartment = create_apartment(
+            db,
+            ApartmentCreate(
+                name="Cedar Grove",
+                google_maps_link="https://maps.google.com/?q=Cedar+Grove",
+                city="Bengaluru",
+                total_flats=0,
+            ),
+        )
+        updated = update_apartment_record(
+            db,
+            apartment.id,
+            ApartmentUpdate(gender_policy="Female"),
+        )
+
+        assert updated is not None
+        assert updated.gender_policy == "Female"
+
+    engine.dispose()
+
+
+def test_create_apartment_rejects_duplicate_flat_or_room_names() -> None:
+    with pytest.raises(ValidationError, match="Flat names must be unique"):
+        ApartmentCreate(
+            name="Cedar Grove",
+            google_maps_link="https://maps.google.com/?q=Cedar+Grove",
+            city="Bengaluru",
+            total_flats=2,
+            flats=[
+                {
+                    "flat_name": "Flat One",
+                    "twin_sharing_bedrooms": 1,
+                    "single_sharing_bedrooms": 0,
+                },
+                {
+                    "flat_name": "flat one",
+                    "twin_sharing_bedrooms": 1,
+                    "single_sharing_bedrooms": 0,
+                },
+            ],
+        )
+
+    with pytest.raises(ValidationError, match="Room names must be unique"):
+        ApartmentCreate(
+            name="Cedar Grove",
+            google_maps_link="https://maps.google.com/?q=Cedar+Grove",
+            city="Bengaluru",
+            total_flats=1,
+            flats=[
+                {
+                    "twin_sharing_bedrooms": 2,
+                    "single_sharing_bedrooms": 0,
+                    "room_names": ["Room A", " room a "],
+                }
+            ],
+        )
+
+
+def test_create_apartment_rejects_invalid_gender_policy() -> None:
+    with pytest.raises(ValidationError):
+        ApartmentCreate(
+            name="Cedar Grove",
+            google_maps_link="https://maps.google.com/?q=Cedar+Grove",
+            city="Bengaluru",
+            total_flats=0,
+            gender_policy="Other",
+        )
+
+
 def test_create_apartment_rejects_case_insensitive_duplicate_names() -> None:
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
@@ -110,6 +228,7 @@ def test_create_apartment_rejects_case_insensitive_duplicate_names() -> None:
                 google_maps_link="https://maps.google.com/?q=Cedar+Grove",
                 city="Bengaluru",
                 total_flats=0,
+                gender_policy="Any",
             ),
         )
 
@@ -242,6 +361,7 @@ def test_existing_apartment_address_remains_available_without_maps_link() -> Non
         google_maps_link=None,
         city="Bengaluru",
         total_flats=0,
+        gender_policy="Any",
         amenities=[],
         room_instructions=None,
         created_by=None,

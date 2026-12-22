@@ -6,7 +6,16 @@
 
 .main-content {
   min-height: 100vh;
+  margin-left: 0;
+  transition: margin-left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-layout.sidebar-open .main-content {
   margin-left: 244px;
+}
+
+.admin-layout.sidebar-closed .page-content {
+  padding-top: 68px;
 }
 
 .page-content {
@@ -443,7 +452,7 @@
 }
 
 @media (max-width: 1150px) {
-  .main-content {
+  .admin-layout.sidebar-open .main-content {
     margin-left: 210px;
   }
 
@@ -453,7 +462,7 @@
 }
 
 @media (max-width: 680px) {
-  .main-content {
+  .admin-layout.sidebar-open .main-content {
     margin-left: 0;
   }
 
