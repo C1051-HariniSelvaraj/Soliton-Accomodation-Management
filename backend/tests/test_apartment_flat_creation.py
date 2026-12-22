@@ -44,7 +44,7 @@ def test_create_apartment_persists_flat_bedroom_sharing_details() -> None:
 
         assert stored_apartment is not None
         assert stored_apartment.total_flats == 1
-        assert stored_apartment.gender_policy == "Any"
+        assert stored_apartment.gender_policy == "Male"
         assert stored_apartment.google_maps_link == "https://maps.google.com/?q=Cedar+Grove"
         assert stored_apartment.amenities == [
             "Food included",
@@ -212,7 +212,7 @@ def test_create_apartment_rejects_invalid_gender_policy() -> None:
             google_maps_link="https://maps.google.com/?q=Cedar+Grove",
             city="Bengaluru",
             total_flats=0,
-            gender_policy="Other",
+            gender_policy="Any",
         )
 
 
@@ -228,7 +228,7 @@ def test_create_apartment_rejects_case_insensitive_duplicate_names() -> None:
                 google_maps_link="https://maps.google.com/?q=Cedar+Grove",
                 city="Bengaluru",
                 total_flats=0,
-                gender_policy="Any",
+                gender_policy="Male",
             ),
         )
 
@@ -361,7 +361,7 @@ def test_existing_apartment_address_remains_available_without_maps_link() -> Non
         google_maps_link=None,
         city="Bengaluru",
         total_flats=0,
-        gender_policy="Any",
+        gender_policy="Male",
         amenities=[],
         room_instructions=None,
         created_by=None,

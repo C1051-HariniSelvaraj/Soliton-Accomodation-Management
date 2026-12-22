@@ -58,13 +58,47 @@
   width: 100%;
 }
 
+.page-heading-actions .location-filter label,
+.page-heading-actions .location-filter select {
+  font-size: 12px;
+}
+
+.apartment-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+
+.apartment-date-range label {
+  color: #536258;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.apartment-date-range input {
+  width: 132px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.apartment-date-range input:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
 .property-name-search {
   display: grid;
   width: 230px;
   min-width: min(220px, 100%);
   gap: 6px;
   color: #536258;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -98,7 +132,7 @@
   outline: 0;
   color: #26372e;
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .page-heading-actions .heading-action {
@@ -108,7 +142,7 @@
 .eyebrow {
   margin: 0 0 8px;
   color: #718b70;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 1.45px;
 }
@@ -125,7 +159,7 @@
 .page-description {
   margin: 9px 0 0;
   color: #78857d;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .button {
@@ -137,7 +171,7 @@
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
@@ -184,13 +218,27 @@
   border-radius: 8px;
   color: #456b37;
   background: #f0f7e9;
-  font-size: 12px;
+  font-size: 13px;
+}
+
+.availability-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -7px 0 18px;
+  padding: 10px 14px;
+  border: 1px solid #f0d7d2;
+  border-radius: 8px;
+  color: #8d4035;
+  background: #fff6f4;
+  font-size: 13px;
 }
 
 .listings-heading h2 {
   margin: 0;
   color: #25352c;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.25px;
 }
@@ -198,7 +246,7 @@
 .listings-heading p {
   margin: 4px 0 0;
   color: #89948c;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -223,7 +271,7 @@
   border-radius: 20px;
   color: #64834f;
   background: #f5f9f0;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -302,7 +350,7 @@
   overflow: hidden;
   margin: 0;
   color: #2b3b32;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -314,7 +362,7 @@
   align-items: center;
   gap: 5px;
   color: #61804e;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 570;
 }
 
@@ -331,7 +379,7 @@
   gap: 5px;
   margin: 7px 0 10px;
   color: #7d8981;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -349,7 +397,7 @@
   flex-wrap: wrap;
   gap: 9px;
   color: #929d95;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .property-card-meta strong {
@@ -377,7 +425,7 @@
 .list-state strong {
   margin-top: 12px;
   color: #405147;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -385,7 +433,7 @@
   max-width: 270px;
   margin: 6px 0 0;
   color: #8a968e;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -426,7 +474,7 @@
   border-radius: 5px;
   color: #587747;
   background: transparent;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -492,6 +540,14 @@
 
   .property-name-search {
     flex: 1 1 220px;
+  }
+
+  .apartment-date-range {
+    flex: 0 1 280px;
+  }
+
+  .apartment-date-range input {
+    width: 100%;
   }
 
   .listings-heading {

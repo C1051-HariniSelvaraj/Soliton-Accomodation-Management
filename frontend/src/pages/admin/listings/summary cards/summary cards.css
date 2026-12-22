@@ -9,6 +9,10 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.overview-grid-gender {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .overview-card {
   display: grid;
   min-height: 103px;
@@ -55,12 +59,12 @@
 .overview-card p {
   margin: 0 0 2px;
   color: #78857d;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .overview-card strong {
   color: #26382d;
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 650;
   letter-spacing: -0.5px;
   line-height: 1.2;
@@ -70,11 +74,47 @@
   grid-column: 2;
   margin-top: 4px;
   color: #9aa49d;
-  font-size: 10px;
+  font-size: 11px;
+}
+
+.overview-card-gender {
+  min-height: 120px;
+}
+
+.overview-gender-counts {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.overview-gender-counts > span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: #78857d;
+  font-size: 11px;
+}
+
+.overview-gender-counts strong {
+  color: #4a5d50;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1350px) {
+  .overview-grid-gender {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1150px) {
   .overview-grid-booking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-grid-gender {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -107,14 +147,26 @@
   .overview-caption {
     grid-column: auto;
     margin: 0;
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .overview-card p {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .overview-card strong {
     font-size: 18px;
+  }
+
+  .overview-gender-counts {
+    grid-column: auto;
+  }
+
+  .overview-gender-counts > span {
+    font-size: 10px;
+  }
+
+  .overview-gender-counts strong {
+    font-size: 12px;
   }
 }

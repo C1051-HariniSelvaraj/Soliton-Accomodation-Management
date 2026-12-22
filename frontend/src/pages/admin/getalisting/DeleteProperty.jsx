@@ -18,7 +18,7 @@ function DeleteProperty({ apartmentId, apartmentName, onDeleted }) {
       setError(
         deleteError instanceof Error
           ? deleteError.message
-          : 'Unable to delete this property.',
+          : 'Unable to delete this apartment.',
       )
     } finally {
       setIsDeleting(false)
@@ -28,13 +28,13 @@ function DeleteProperty({ apartmentId, apartmentName, onDeleted }) {
   return (
     <div className="property-delete-control">
       <button
-        aria-label="Delete property"
+        aria-label="Delete apartment"
         className="property-action-button property-delete-button"
         onClick={() => {
           setError('')
           setIsConfirmOpen(true)
         }}
-        title="Delete property"
+        title="Delete apartment"
         type="button"
       >
         <Trash2 aria-hidden="true" />
@@ -48,7 +48,7 @@ function DeleteProperty({ apartmentId, apartmentName, onDeleted }) {
             className="property-delete-confirm"
             role="alertdialog"
           >
-            <h3 id="property-delete-heading">Delete property?</h3>
+            <h3 id="property-delete-heading">Delete apartment?</h3>
             <p id="property-delete-description">
               Delete {apartmentName}? This action cannot be undone.
             </p>

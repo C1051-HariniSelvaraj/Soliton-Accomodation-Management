@@ -82,15 +82,15 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
           <Building2 aria-hidden="true" />
         </span>
         <div className="property-details-heading-copy">
-          <h2 id="property-details-heading">{apartment?.name || 'Loading property…'}</h2>
+          <h2 id="property-details-heading">{apartment?.name || 'Loading apartment…'}</h2>
         </div>
         {apartment && !isLoading && !loadError && (
-          <div aria-label="Property actions" className="property-action-buttons property-heading-actions">
+          <div aria-label="Apartment actions" className="property-action-buttons property-heading-actions">
             <button
-              aria-label="Edit property"
+              aria-label="Edit apartment"
               className="property-action-button"
               onClick={() => onEdit(apartment)}
-              title="Edit property"
+              title="Edit apartment"
               type="button"
             >
               <Pencil aria-hidden="true" />
@@ -103,7 +103,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
           </div>
         )}
         <button
-          aria-label="Close property details"
+          aria-label="Close apartment details"
           className="property-details-close"
           onClick={() => dialogRef.current?.close()}
           type="button"
@@ -115,7 +115,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
       {isLoading ? (
         <div aria-live="polite" className="property-details-state">
           <LoaderCircle aria-hidden="true" className="property-details-spinner" />
-          <p>Loading property details…</p>
+          <p>Loading apartment details…</p>
         </div>
       ) : loadError ? (
         <div className="property-details-state property-details-error" role="alert">
@@ -142,10 +142,8 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
                 {apartment.city}
               </span>
             </p>
-            <span className={`property-gender-policy property-gender-policy-${apartment.gender_policy?.toLowerCase() || 'any'}`}>
-              {apartment.gender_policy === 'Any'
-                ? 'Any gender'
-                : `${apartment.gender_policy} accommodation`}
+            <span className={`property-gender-policy property-gender-policy-${apartment.gender_policy.toLowerCase()}`}>
+              {`${apartment.gender_policy} accommodation`}
             </span>
             {apartment.google_maps_link && (
               <a
@@ -159,7 +157,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
             )}
           </div>
 
-          <div aria-label="Property totals" className="property-capacity-grid">
+          <div aria-label="Apartment totals" className="property-capacity-grid">
             <div>
               <strong>{apartment.total_flats}</strong>
               <span>{apartment.total_flats === 1 ? 'Flat' : 'Flats'}</span>
@@ -181,7 +179,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
             </div>
 
             {flats.length === 0 ? (
-              <p className="property-flats-empty">No flat or bedroom details are available for this property.</p>
+              <p className="property-flats-empty">No flat or bedroom details are available for this apartment.</p>
             ) : (
               <div className="property-flat-list">
                 {flats.map((flat) => {

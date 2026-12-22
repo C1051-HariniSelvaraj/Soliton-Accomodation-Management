@@ -269,10 +269,8 @@ function EmployeeProperties() {
                           <BedDouble aria-hidden="true" />
                           <span>{apartment.total_flats} flats</span>
                         </div>
-                        <span className={`employee-property-gender employee-property-gender-${(apartment.gender_policy || 'Any').toLowerCase()}`}>
-                          {apartment.gender_policy === 'Any'
-                            ? 'Any gender'
-                            : `${apartment.gender_policy} accommodation`}
+                        <span className={`employee-property-gender employee-property-gender-${apartment.gender_policy.toLowerCase()}`}>
+                          {`${apartment.gender_policy} accommodation`}
                         </span>
                         <span className={`employee-property-availability${fullyBooked ? ' employee-property-availability-full' : ''}`}>
                           {availabilityLabel}

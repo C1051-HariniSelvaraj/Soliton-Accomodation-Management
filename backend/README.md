@@ -20,13 +20,13 @@ Set `APP_ENV=development` locally to include the database's original error messa
 .\.venv\Scripts\alembic.exe -c alembic.ini upgrade head
 ```
 
-This creates and updates the accommodation tables, including the property gender policy and custom flat/room names. Existing flats are named `Flat 1`, `Flat 2`, etc.; their rooms are renamed `Room A`, `Room B`, etc. Existing properties default to `Any` gender. Room bookings reserve an individual bed for a date range and can be cancelled to make the bed available again. Check-in must be tomorrow or later, is inclusive, and check-out is exclusive. `GET /apartments/availability?starts_on=YYYY-MM-DD&ends_on=YYYY-MM-DD` reports available beds per apartment for the selected range. To check the current migration:
+This creates and updates the accommodation tables, including the apartment gender policy and custom flat/room names. Existing flats are named `Flat 1`, `Flat 2`, etc.; their rooms are renamed `Room A`, `Room B`, etc. Existing apartments that were previously set to `Any` are migrated to `Male`; new apartments default to `Male` and can be set to `Female`. Room bookings reserve an individual bed for a date range and can be cancelled to make the bed available again. Check-in must be tomorrow or later, is inclusive, and check-out is exclusive. `GET /apartments/availability?starts_on=YYYY-MM-DD&ends_on=YYYY-MM-DD` reports available beds per apartment for the selected range. To check the current migration:
 
 ```powershell
 .\.venv\Scripts\alembic.exe -c alembic.ini current
 ```
 
-The latest migrations enforce case-insensitive apartment-name uniqueness, add selectable amenities and room instructions, normalize `CBE`/Coimbatore variants to `Coimbatore` and `BGLR`/Banglore variants to `Banglore`, add a Google Maps link field, add Any/Female/Male property categories, and standardize existing flat and room names. Existing street-address data is retained. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
+The latest migrations enforce case-insensitive apartment-name uniqueness, add selectable amenities and room instructions, normalize `CBE`/Coimbatore variants to `Coimbatore` and `BGLR`/Banglore variants to `Banglore`, add a Google Maps link field, restrict apartment categories to Female or Male (converting existing Any categories to Male), and standardize existing flat and room names. Existing street-address data is retained. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
 
 After applying migrations, start the API:
 

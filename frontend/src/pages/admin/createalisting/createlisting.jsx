@@ -26,7 +26,7 @@ const createEmptyForm = (createdBy = '') => ({
   name: '',
   googleMapsLink: '',
   city: '',
-  genderPolicy: 'Any',
+  genderPolicy: 'Male',
   amenities: [],
   roomInstructions: '',
   flats: [createEmptyFlat(1)],
@@ -38,7 +38,7 @@ function createFormFromApartment(apartment) {
     name: apartment.name,
     googleMapsLink: apartment.google_maps_link || '',
     city: apartment.city,
-    genderPolicy: apartment.gender_policy || 'Any',
+    genderPolicy: apartment.gender_policy || 'Male',
     amenities: apartment.amenities || [],
     roomInstructions: apartment.room_instructions || '',
     flats: (apartment.flats || []).map((flat) => ({
@@ -180,7 +180,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
       setFormError(
         error instanceof Error
           ? error.message
-          : `Unable to ${isEditing ? 'update' : 'save'} this property.`,
+          : `Unable to ${isEditing ? 'update' : 'save'} this apartment.`,
       )
     } finally {
       setIsSaving(false)
@@ -198,7 +198,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
         type="button"
       >
         <Plus aria-hidden="true" size={16} />
-        Add a property
+        Add an apartment
       </button>
 
       <dialog
@@ -233,16 +233,16 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
             </div>
             <div className="panel-heading-copy">
               <h2 id="property-form-heading">
-                {isEditing ? 'Edit property' : 'Add a property'}
+                {isEditing ? 'Edit apartment' : 'Add an apartment'}
               </h2>
               <p>
                 {isEditing
-                  ? 'Update this property using the existing property form.'
-                  : 'Add the property and configure the bedrooms in each flat.'}
+                  ? 'Update the apartment details and flat configurations.'
+                  : 'Add the apartment and configure the bedrooms in each flat.'}
               </p>
             </div>
             <button
-              aria-label={isEditing ? 'Close edit property form' : 'Close dialog'}
+              aria-label={isEditing ? 'Close edit apartment form' : 'Close dialog'}
               className="dialog-close"
               onClick={() => dialogRef.current?.close()}
               type="button"
@@ -253,7 +253,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
 
           <form className="property-form" onSubmit={handleSubmit}>
             <div className="field-group">
-              <label htmlFor="property-name">Property name</label>
+              <label htmlFor="property-name">Apartment name</label>
               <input
                 autoComplete="organization"
                 id="property-name"
@@ -302,12 +302,11 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
                 onChange={handleChange}
                 value={form.genderPolicy}
               >
-                <option value="Any">Any gender</option>
                 <option value="Female">Female</option>
                 <option value="Male">Male</option>
               </select>
               <span className="field-hint">
-                Choose which employees this property is intended to accommodate.
+                Choose which employees this apartment is intended to accommodate.
               </span>
             </div>
 
@@ -346,7 +345,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
 
               <div className="flat-details-list">
                 {isEditing && form.flats.length === 0 && (
-                  <p className="field-hint">No flat or bedroom details are recorded for this property.</p>
+                  <p className="field-hint">No flat or bedroom details are recorded for this apartment.</p>
                 )}
                 {form.flats.map((flat, index) => (
                   <fieldset className="flat-detail-card" key={index}>
@@ -499,7 +498,7 @@ function CreateListing({ apartmentToEdit, onCreated, onEditClose, onUpdated }) {
               <button className="button button-primary submit-button" disabled={isSaving} type="submit">
                 {isSaving
                   ? `${isEditing ? 'Updating' : 'Saving'} property…`
-                  : isEditing ? 'Save changes' : 'Save property'}
+                  : isEditing ? 'Save changes' : 'Save apartment'}
                 {!isSaving && <ArrowRight aria-hidden="true" size={14} />}
               </button>
             </div>

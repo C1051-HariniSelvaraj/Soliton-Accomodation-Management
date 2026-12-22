@@ -54,7 +54,7 @@ function Sidebar({ activePage = 'properties' }) {
               href="#property-list"
             >
               <Building2 aria-hidden="true" />
-              <span>Properties</span>
+              <span>Apartments</span>
               {activePage === 'properties' && <span className="nav-indicator" />}
             </a>
           )}
