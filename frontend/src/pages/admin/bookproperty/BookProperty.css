@@ -150,15 +150,39 @@
   padding: 18px 20px;
 }
 
+.book-property-card-container {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #edf0ec;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.book-property-card-container:hover {
+  border-color: #d7e4ca;
+  box-shadow: 0 4px 12px rgb(31 51 39 / 7%);
+  transform: translateY(-1px);
+}
+
 .book-property-card {
   display: grid;
+  width: 100%;
   min-width: 0;
   align-content: start;
   gap: 15px;
   padding: 16px;
-  border: 1px solid #edf0ec;
-  border-radius: 10px;
-  background: #fff;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-property-card:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: -3px;
 }
 
 .book-property-card-heading {
@@ -255,6 +279,7 @@
   width: fit-content;
   align-items: center;
   gap: 6px;
+  margin: 0 16px 14px;
   color: #587747;
   font-size: 10px;
   font-weight: 600;

@@ -12,6 +12,7 @@ from . import Base
 
 if TYPE_CHECKING:
     from .flat import Flat
+    from .room_booking import RoomBooking
 
 
 class Room(Base):
@@ -47,3 +48,8 @@ class Room(Base):
     )
 
     flat: Mapped[Flat] = relationship(back_populates="rooms")
+    bookings: Mapped[list[RoomBooking]] = relationship(
+        back_populates="room",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

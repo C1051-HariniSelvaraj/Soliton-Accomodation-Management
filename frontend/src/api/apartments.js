@@ -74,3 +74,35 @@ export async function deleteApartment(apartmentId) {
 
   return readResponse(response)
 }
+
+export async function fetchRoomBookings(apartmentId, startsOn, endsOn, { signal } = {}) {
+  const query = new URLSearchParams({ starts_on: startsOn, ends_on: endsOn })
+  const response = await fetch(
+    `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}/bookings?${query}`,
+    { signal },
+  )
+
+  return readResponse(response)
+}
+
+export async function createRoomBooking(apartmentId, booking) {
+  const response = await fetch(
+    `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}/bookings`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(booking),
+    },
+  )
+
+  return readResponse(response)
+}
+
+export async function cancelRoomBooking(apartmentId, bookingId) {
+  const response = await fetch(
+    `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}/bookings/${encodeURIComponent(bookingId)}`,
+    { method: 'DELETE' },
+  )
+
+  return readResponse(response)
+}
