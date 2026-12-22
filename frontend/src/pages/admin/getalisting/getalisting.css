@@ -132,13 +132,6 @@
   outline-offset: 2px;
 }
 
-.property-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
 .property-amenities,
 .property-instructions {
   margin-top: 20px;
@@ -210,14 +203,16 @@
 .property-capacity-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin: 0 0 22px;
 }
 
 .property-capacity-grid > div {
   display: grid;
-  gap: 4px;
-  padding: 11px;
+  align-content: center;
+  gap: 5px;
+  min-height: 76px;
+  padding: 12px;
   border: 1px solid #e8ece6;
   border-radius: 9px;
   background: #f8faf6;
@@ -226,12 +221,15 @@
 .property-capacity-grid span {
   color: #89948c;
   font-size: 10px;
+  font-weight: 550;
 }
 
 .property-capacity-grid strong {
   color: #2b3b32;
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 650;
+  letter-spacing: -0.5px;
+  line-height: 1;
 }
 
 .property-flat-list {
@@ -250,7 +248,7 @@
 
 .property-flat-card-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
@@ -258,21 +256,40 @@
   border-bottom: 1px solid #edf0ec;
 }
 
-.property-flat-card-heading h4 {
+.property-flat-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.property-flat-title h4 {
   margin: 0;
   color: #2b3b32;
   font-size: 12px;
   font-weight: 650;
 }
 
-.property-flat-card-heading > div > span {
-  display: block;
-  margin-top: 4px;
-  color: #89948c;
-  font-size: 10px;
+.property-flat-type {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 7px;
+  border: 1px solid #e0ead8;
+  border-radius: 20px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.property-flat-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 
 .bedroom-count,
+.property-flat-bed-count,
 .property-room-name,
 .property-room-capacity {
   display: inline-flex;
@@ -286,7 +303,14 @@
   font-weight: 600;
 }
 
+.property-flat-bed-count {
+  color: #5986a1;
+  font-size: 10px;
+  font-weight: 600;
+}
+
 .bedroom-count svg,
+.property-flat-bed-count svg,
 .property-room-list svg {
   width: 14px;
   height: 14px;
@@ -306,8 +330,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #edf0ec;
   color: #536258;
   font-size: 10px;
+}
+
+.property-room-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .property-room-name svg {
@@ -315,7 +346,13 @@
 }
 
 .property-room-capacity {
-  color: #89948c;
+  padding: 4px 7px;
+  border: 1px solid #e0ead8;
+  border-radius: 20px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 9px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -373,38 +410,6 @@
   height: 14px;
 }
 
-.property-details-item {
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid #edf0ec;
-  border-radius: 9px;
-  background: #fbfcfa;
-}
-
-.property-details-item dt {
-  margin-bottom: 5px;
-  color: #89948c;
-  font-size: 10px;
-}
-
-.property-details-item dd {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: #2b3b32;
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.property-details-item dd svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  color: #819578;
-}
-
 .property-details-state {
   display: flex;
   min-height: 180px;
@@ -453,20 +458,21 @@
     padding: 18px;
   }
 
-  .property-details-grid {
-    grid-template-columns: 1fr;
-  }
-
   .property-capacity-grid {
     gap: 6px;
   }
 
   .property-capacity-grid > div {
+    min-height: 68px;
     padding: 9px;
   }
 
   .property-capacity-grid span {
-    font-size: 9px;
+    font-size: 8px;
+  }
+
+  .property-capacity-grid strong {
+    font-size: 21px;
   }
 }
 

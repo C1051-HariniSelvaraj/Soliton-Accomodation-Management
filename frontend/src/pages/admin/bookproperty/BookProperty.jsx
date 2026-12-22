@@ -3,12 +3,14 @@ import { BedDouble, Building2, CircleAlert, ExternalLink, LoaderCircle, MapPin, 
 import { fetchApartmentAvailability, fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
+import { useCurrentRole } from '../../../hooks/useCurrentRole.jsx'
 import BookApartmentDialog from './apartmentbooking/BookApartmentDialog/BookApartmentDialog.jsx'
 import SummaryCards from '../listings/summary cards/summarycard.jsx'
 import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../../utils/bookingDates.js'
 import './BookProperty.css'
 
 function BookProperty() {
+  const { role } = useCurrentRole()
   const [apartments, setApartments] = useState([])
   const [availabilityResult, setAvailabilityResult] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -112,6 +114,10 @@ function BookProperty() {
     ? availability.reduce((total, item) => total + item.available_beds, 0)
     : null
   const minCheckInDate = addOneDay(formatLocalDate(new Date()))
+
+  if (role !== 'admin' && role !== 'superadmin') {
+    return null
+  }
 
   return (
     <div className="book-property-layout">

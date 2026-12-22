@@ -1,5 +1,20 @@
 # React + Vite
 
+## Local development role view
+
+Set `VITE_APP_ROLE` to `admin`, `employee`, or `superadmin` in your local `.env` file. For
+development superadmin mode, also set `VITE_SUPERADMIN_EMAIL` to the simulated user's email.
+Superadmin sees Properties, Book a property, and Employee view links together. The Employee
+view is reserved for a separate employee booking page.
+
+Vite reads environment variables at startup, so restart the development server after changing
+the role or email. These settings are honored only by Vite's development server; production
+builds fall back to the least-privileged Employee view until real authentication is added.
+
+The development email is only a local configuration flag for superadmin mode. It is not shown
+in the UI or used to authenticate anyone. Both `VITE_` values are client-side UI configuration,
+not access control. The backend must enforce roles once authentication exists.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

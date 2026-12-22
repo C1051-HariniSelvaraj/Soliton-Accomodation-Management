@@ -21,6 +21,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
   const [loadAttempt, setLoadAttempt] = useState(0)
   const flats = apartment?.flats ?? []
   const amenities = apartment?.amenities ?? []
+  const roomInstructions = apartment?.room_instructions?.trim() ?? ''
   const totalBedrooms = flats.reduce((total, flat) => total + flat.bedrooms, 0)
   const totalCapacity = flats.reduce(
     (total, flat) => total + flat.rooms.reduce((roomTotal, room) => roomTotal + room.capacity, 0),
@@ -153,28 +154,20 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
             )}
           </div>
 
-          <dl className="property-details-grid">
-            <div className="property-details-item">
-              <dt>City</dt>
-              <dd>{apartment.city}</dd>
+          <div aria-label="Property totals" className="property-capacity-grid">
+            <div>
+              <strong>{apartment.total_flats}</strong>
+              <span>{apartment.total_flats === 1 ? 'Flat' : 'Flats'}</span>
             </div>
-          </dl>
-
-          <section aria-labelledby="property-amenities-heading" className="property-amenities">
-            <h3 id="property-amenities-heading">Amenities and services</h3>
-            {amenities.length > 0 ? (
-              <ul className="property-amenity-tags">
-                {amenities.map((amenity) => <li key={amenity}>{amenity}</li>)}
-              </ul>
-            ) : (
-              <p className="property-flats-empty">No amenities selected.</p>
-            )}
-          </section>
-
-          <section aria-labelledby="room-instructions-heading" className="property-instructions">
-            <h3 id="room-instructions-heading">Room instructions</h3>
-            <p>{apartment.room_instructions || 'No room instructions provided.'}</p>
-          </section>
+            <div>
+              <strong>{totalBedrooms}</strong>
+              <span>{totalBedrooms === 1 ? 'Bedroom' : 'Bedrooms'}</span>
+            </div>
+            <div>
+              <strong>{totalCapacity}</strong>
+              <span>{totalCapacity === 1 ? 'Bed' : 'Beds'}</span>
+            </div>
+          </div>
 
           <section aria-labelledby="property-flats-heading" className="property-flats-section">
             <div className="property-flats-heading">
@@ -182,61 +175,75 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
               <span>{flats.length} flat{flats.length === 1 ? '' : 's'} detailed</span>
             </div>
 
-            <div aria-label="Property totals" className="property-capacity-grid">
-              <div>
-                <span>Total flats</span>
-                <strong>{apartment.total_flats}</strong>
-              </div>
-              <div>
-                <span>Bedrooms</span>
-                <strong>{totalBedrooms}</strong>
-              </div>
-              <div>
-                <span>Bed capacity</span>
-                <strong>{totalCapacity}</strong>
-              </div>
-            </div>
-
             {flats.length === 0 ? (
               <p className="property-flats-empty">No flat or bedroom details are available for this property.</p>
             ) : (
               <div className="property-flat-list">
-                {flats.map((flat) => (
-                  <article className="property-flat-card" key={flat.id}>
-                    <div className="property-flat-card-heading">
-                      <div>
-                        <h4>Flat {flat.flat_number}</h4>
-                        <span>{flat.flat_type}</span>
-                      </div>
-                      <span className="bedroom-count">
-                        <BedDouble aria-hidden="true" />
-                        {flat.bedrooms} bedroom{flat.bedrooms === 1 ? '' : 's'}
-                      </span>
-                    </div>
+                {flats.map((flat) => {
+                  const flatCapacity = flat.rooms.reduce(
+                    (capacity, room) => capacity + room.capacity,
+                    0,
+                  )
 
-                    {flat.rooms.length > 0 ? (
-                      <ul className="property-room-list">
-                        {flat.rooms.map((room) => (
-                          <li key={room.id}>
-                            <span className="property-room-name">
-                              <BedDouble aria-hidden="true" />
-                              {room.room_label}
-                            </span>
-                            <span className="property-room-capacity">
-                              <UsersRound aria-hidden="true" />
-                              {room.capacity} {room.capacity === 1 ? 'person' : 'people'}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="property-flats-empty">No bedroom details for this flat.</p>
-                    )}
-                  </article>
-                ))}
+                  return (
+                    <article className="property-flat-card" key={flat.id}>
+                      <div className="property-flat-card-heading">
+                        <div className="property-flat-title">
+                          <h4>Flat {flat.flat_number}</h4>
+                          <span className="property-flat-type">{flat.flat_type}</span>
+                        </div>
+                        <div className="property-flat-stats">
+                          <span className="bedroom-count">
+                            <BedDouble aria-hidden="true" />
+                            {flat.bedrooms} bedroom{flat.bedrooms === 1 ? '' : 's'}
+                          </span>
+                          <span className="property-flat-bed-count">
+                            <UsersRound aria-hidden="true" />
+                            {flatCapacity} bed{flatCapacity === 1 ? '' : 's'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {flat.rooms.length > 0 ? (
+                        <ul className="property-room-list">
+                          {flat.rooms.map((room) => (
+                            <li key={room.id}>
+                              <span className="property-room-name">
+                                <BedDouble aria-hidden="true" />
+                                {room.room_label}
+                              </span>
+                              <span className="property-room-capacity">
+                                <UsersRound aria-hidden="true" />
+                                {room.capacity} {room.capacity === 1 ? 'person' : 'people'}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="property-flats-empty">No bedroom details for this flat.</p>
+                      )}
+                    </article>
+                  )
+                })}
               </div>
             )}
           </section>
+
+          {amenities.length > 0 && (
+            <section aria-labelledby="property-amenities-heading" className="property-amenities">
+              <h3 id="property-amenities-heading">Amenities and services</h3>
+              <ul className="property-amenity-tags">
+                {amenities.map((amenity) => <li key={amenity}>{amenity}</li>)}
+              </ul>
+            </section>
+          )}
+
+          {roomInstructions && (
+            <section aria-labelledby="room-instructions-heading" className="property-instructions">
+              <h3 id="room-instructions-heading">Room instructions</h3>
+              <p>{roomInstructions}</p>
+            </section>
+          )}
 
         </>
       ) : null}

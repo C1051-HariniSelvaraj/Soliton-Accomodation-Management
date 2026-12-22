@@ -3,12 +3,14 @@ import { Building2, CircleAlert, LoaderCircle, MapPin, Search } from 'lucide-rea
 import { fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
+import { useCurrentRole } from '../../../hooks/useCurrentRole.jsx'
 import CreateListing from '../createalisting/createlisting.jsx'
 import GetAListing from '../getalisting/getalisting.jsx'
 import SummaryCards from './summary cards/summarycard.jsx'
 import './listings.css'
 
 function Listings() {
+  const { role } = useCurrentRole()
   const [apartments, setApartments] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -81,6 +83,10 @@ function Listings() {
     && apartment.name.toLowerCase().includes(normalizedSearch)
   ))
   const hasActiveFilters = Boolean(selectedCity || normalizedSearch)
+
+  if (role !== 'admin' && role !== 'superadmin') {
+    return null
+  }
 
   return (
     <div className="admin-layout">
