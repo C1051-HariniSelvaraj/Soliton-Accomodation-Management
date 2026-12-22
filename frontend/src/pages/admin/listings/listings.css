@@ -405,6 +405,32 @@
   font-weight: 650;
 }
 
+.property-card-bed-count {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: #65756a;
+  background: #f4f7f1;
+  font-size: 11px;
+}
+
+.property-card-bed-count svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: #6b8c56;
+}
+
+.property-card-bed-count strong {
+  color: #33483a;
+  font-weight: 700;
+}
+
 .meta-divider {
   width: 3px;
   height: 3px;

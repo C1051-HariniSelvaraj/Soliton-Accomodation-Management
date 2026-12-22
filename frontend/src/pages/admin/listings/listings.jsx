@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, CircleAlert, LoaderCircle, MapPin, Search } from 'lucide-react'
+import { BedDouble, Building2, CircleAlert, LoaderCircle, MapPin, Search } from 'lucide-react'
 import { fetchApartmentAvailability, fetchApartments } from '../../../api/apartments.js'
 import LocationFilter from '../../../components/filters/location-filter/LocationFilter.jsx'
 import Sidebar from '../../../components/sidebar/Sidebar.jsx'
@@ -111,14 +111,17 @@ function Listings() {
     availability.startsOn === stayDates.startsOn
     && availability.endsOn === stayDates.endsOn
   )
+  const availabilityByApartment = availabilityIsCurrent
+    && !availability.error
+    && !isLoading
+    && !loadError
+    ? new Map(availability.results.map((result) => [result.apartment_id, result]))
+    : null
   const genderCounts = { Male: 0, Female: 0 }
   const genderAvailability = { Male: 0, Female: 0 }
-  if (availabilityIsCurrent && !availability.error && !isLoading && !loadError) {
-    const resultsByApartment = new Map(
-      availability.results.map((result) => [result.apartment_id, result]),
-    )
+  if (availabilityByApartment) {
     for (const apartment of apartments) {
-      const result = resultsByApartment.get(apartment.id)
+      const result = availabilityByApartment.get(apartment.id)
       const gender = apartment.gender_policy
       if (result && (gender === 'Male' || gender === 'Female')) {
         genderCounts[gender] += result.total_beds
@@ -251,7 +254,7 @@ function Listings() {
               <div className="listings-heading">
                 <div>
                   <h2 id="listings-heading">Your apartments</h2>
-                  <p>Apartments available in your accommodation portfolio.</p>
+                  <p>Bed occupancy reflects your selected check-in and check-out dates.</p>
                 </div>
                 {!isLoading && (
                   <span className="count-badge">
@@ -317,39 +320,50 @@ function Listings() {
                 </div>
               ) : (
                 <ul className="property-list">
-                  {filteredApartments.map((apartment) => (
-                    <li className="property-list-item" key={apartment.id}>
-                      <button
-                        aria-haspopup="dialog"
-                        aria-label={`View ${apartment.name} details`}
-                        className="property-card"
-                        onClick={() => setSelectedPropertyId(apartment.id)}
-                        type="button"
-                      >
-                        <div className="property-card-icon">
-                          <Building2 aria-hidden="true" />
-                        </div>
-                        <div className="property-card-content">
-                          <div className="property-card-title">
-                            <h3>{apartment.name}</h3>
-                            <span className="property-status"><span /> Active</span>
+                  {filteredApartments.map((apartment) => {
+                    const bedCounts = availabilityByApartment?.get(apartment.id)
+
+                    return (
+                      <li className="property-list-item" key={apartment.id}>
+                        <button
+                          aria-haspopup="dialog"
+                          aria-label={`View ${apartment.name} details`}
+                          className="property-card"
+                          onClick={() => setSelectedPropertyId(apartment.id)}
+                          type="button"
+                        >
+                          <div className="property-card-icon">
+                            <Building2 aria-hidden="true" />
                           </div>
-                          <p className="property-address">
-                            <MapPin aria-hidden="true" />
-                            <span>
-                              {apartment.address ? `${apartment.address}, ` : ''}
-                              {apartment.city}
-                            </span>
-                          </p>
-                          <div className="property-card-meta">
-                            <span><strong>{apartment.total_flats}</strong> flats</span>
-                            <span className="meta-divider" />
-                            <span>Added {new Date(apartment.created_at).toLocaleDateString()}</span>
+                          <div className="property-card-content">
+                            <div className="property-card-title">
+                              <h3>{apartment.name}</h3>
+                              <span className="property-status"><span /> Active</span>
+                            </div>
+                            <p className="property-address">
+                              <MapPin aria-hidden="true" />
+                              <span>
+                                {apartment.address ? `${apartment.address}, ` : ''}
+                                {apartment.city}
+                              </span>
+                            </p>
+                            <div className="property-card-meta">
+                              <span><strong>{apartment.total_flats}</strong> flats</span>
+                              <span className="meta-divider" />
+                              <span>Added {new Date(apartment.created_at).toLocaleDateString()}</span>
+                            </div>
+                            <div className="property-card-bed-count">
+                              <BedDouble aria-hidden="true" />
+                              <span>
+                                <strong>{bedCounts ? `${bedCounts.booked_beds} of ${bedCounts.total_beds}` : '— of —'}</strong>
+                                {' '}beds filled
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    </li>
-                  ))}
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </section>
