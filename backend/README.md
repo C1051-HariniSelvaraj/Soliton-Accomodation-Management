@@ -26,7 +26,7 @@ This creates and updates the accommodation tables, including the apartment gende
 .\.venv\Scripts\alembic.exe -c alembic.ini current
 ```
 
-The latest migrations enforce case-insensitive apartment-name uniqueness, add selectable amenities and room instructions, normalize `CBE`/Coimbatore variants to `Coimbatore` and `BGLR`/Banglore variants to `Banglore`, add a Google Maps link field, restrict apartment categories to Female or Male (converting existing Any categories to Male), and standardize existing flat and room names. Existing street-address data is retained. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
+The latest migrations enforce case-insensitive apartment-name uniqueness, add selectable amenities and room instructions, normalize `CBE`/Coimbatore variants to `Coimbatore` and `BGLR`/Banglore variants to `Banglore`, add a Google Maps link field, restrict apartment categories to Female or Male (converting existing Any categories to Male), standardize existing flat and room names, and add an optional employee email to existing booking records (new bookings require an email). Existing street-address data is retained. Existing food, room-service, and kitchen selections are migrated to amenity tags. Resolve any existing apartment names that differ only by case or surrounding whitespace before applying them.
 
 After applying migrations, start the API:
 

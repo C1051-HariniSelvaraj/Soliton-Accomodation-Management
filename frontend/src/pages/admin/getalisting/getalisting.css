@@ -1,9 +1,11 @@
 .property-details-dialog {
   position: fixed;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: min(620px, calc(100vw - 32px));
   height: min(760px, calc(100vh - 40px));
-  overflow: auto;
+  overflow: hidden;
   padding: 24px;
   border: 1px solid #e3e9e1;
   border-radius: 14px;
@@ -23,6 +25,7 @@
   gap: 12px;
   padding-bottom: 18px;
   border-bottom: 1px solid #edf0ec;
+  flex: 0 0 auto;
 }
 
 .property-details-icon {
@@ -428,6 +431,223 @@
   height: 14px;
 }
 
+.property-book-now {
+  border-color: #c4ee89;
+  color: #1c3323;
+  background: #c4ee89;
+}
+
+.property-book-now:hover:not(:disabled) {
+  background: #b6e574;
+}
+
+.property-details-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.property-details-content {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.property-details-dialog-booking {
+  width: min(1120px, calc(100vw - 32px));
+  height: min(860px, calc(100vh - 32px));
+}
+
+.property-details-body-booking .property-details-content {
+  padding-right: 20px;
+}
+
+.apartment-booking-panel {
+  box-sizing: border-box;
+  width: min(460px, 44%);
+  min-width: 360px;
+  flex: 0 0 auto;
+  overflow: auto;
+  padding: 0 0 4px 20px;
+  border-left: 1px solid #edf0ec;
+}
+
+.apartment-booking-panel-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.apartment-booking-panel-heading > div {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.apartment-booking-panel-heading h3 {
+  margin: 0;
+  color: #25352c;
+  font-size: 15px;
+}
+
+.apartment-booking-panel-heading p {
+  margin: 5px 0 0;
+  color: #7d8981;
+  font-size: 11px;
+}
+
+.apartment-booking-gender {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  padding: 5px 8px;
+  border: 1px solid #e0ead8;
+  border-radius: 6px;
+  color: #4e6742;
+  background: #f3f8ee;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.apartment-booking-close {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  grid-column: 3;
+  grid-row: 1;
+  place-items: center;
+  border: 1px solid #e5eae4;
+  border-radius: 7px;
+  color: #68766d;
+  background: #fff;
+  cursor: pointer;
+}
+
+.apartment-booking-close svg {
+  width: 15px;
+  height: 15px;
+}
+
+.apartment-booking-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.apartment-booking-dates label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #536258;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.apartment-booking-dates input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.apartment-booking-dates input:focus-visible,
+.apartment-booking-close:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.apartment-booking-date-hint {
+  margin: 7px 0 14px;
+  color: #89948c;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.apartment-booking-success {
+  margin: 0 0 12px;
+  padding: 9px 10px;
+  border: 1px solid #e1ecd7;
+  border-radius: 7px;
+  color: #456b37;
+  background: #f0f7e9;
+  font-size: 11px;
+}
+
+.apartment-booking-state {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #89948c;
+  text-align: center;
+}
+
+.apartment-booking-state p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.apartment-booking-state > svg {
+  width: 22px;
+  height: 22px;
+  color: #87a574;
+}
+
+.apartment-booking-error > svg {
+  color: #a34a3d;
+}
+
+.apartment-booking-error button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #43534a;
+  background: #fff;
+  cursor: pointer;
+}
+
+.apartment-booking-spinner {
+  animation: property-details-spin 750ms linear infinite;
+}
+
+.apartment-booking-panel .booking-legend {
+  margin: 0 0 10px;
+}
+
+.apartment-booking-panel .booking-flats {
+  gap: 10px;
+}
+
+.apartment-booking-panel .booking-flat {
+  padding: 10px;
+}
+
+.apartment-booking-panel .room-booking-form {
+  margin-top: 12px;
+  padding: 12px;
+}
+
+.apartment-booking-panel .room-booking-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.apartment-booking-panel .room-booking-form-grid label {
+  min-width: 0;
+}
+
 .property-details-state {
   display: flex;
   min-height: 180px;
@@ -491,6 +711,28 @@
 
   .property-capacity-grid strong {
     font-size: 21px;
+  }
+}
+
+@media (max-width: 760px) {
+  .property-details-body-booking {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .property-details-body-booking .property-details-content {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .apartment-booking-panel {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    padding: 18px 0 0;
+    border-top: 1px solid #edf0ec;
+    border-left: 0;
   }
 }
 

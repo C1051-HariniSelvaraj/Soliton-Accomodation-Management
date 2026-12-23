@@ -50,6 +50,7 @@ class RoomBooking(Base):
     occupant_name: Mapped[str] = mapped_column(String(255), nullable=False)
     gender: Mapped[str] = mapped_column(String(50), nullable=False)
     employee_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    employee_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     starts_on: Mapped[date] = mapped_column(Date, nullable=False)
     ends_on: Mapped[date] = mapped_column(Date, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

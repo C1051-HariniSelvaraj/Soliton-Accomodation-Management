@@ -1,8 +1,10 @@
 import { BedDouble, Building2, Menu, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
 import { useCurrentRole } from '../../shared/hooks/useCurrentRole.jsx'
+import { getDefaultPathForRole } from '../../shared/utils/routes.js'
 import './Sidebar.css'
 
-function Sidebar({ activePage = 'properties' }) {
+function Sidebar() {
   const { role, isSuperadmin, isSidebarOpen, toggleSidebar, closeSidebar } = useCurrentRole()
 
   const roleLabel = role === 'superadmin'
@@ -38,47 +40,49 @@ function Sidebar({ activePage = 'properties' }) {
         id="app-sidebar"
         inert={!isSidebarOpen}
       >
-        <a className="brand" href="#main-content" aria-label="Soliton Accommodation management home">
+        <Link
+          aria-label="Soliton Accommodation management home"
+          className="brand"
+          onClick={closeSidebar}
+          to={getDefaultPathForRole(role)}
+        >
           <span className="brand-mark">
             <Building2 aria-hidden="true" />
           </span>
           <span className="brand-name">Soliton Accommodation management</span>
-        </a>
+        </Link>
 
         <div className="sidebar-label">WORKSPACE</div>
         <nav aria-label="Workspace navigation" className="sidebar-nav">
           {(role === 'admin' || isSuperadmin) && (
-            <a
-              aria-current={activePage === 'properties' ? 'page' : undefined}
-              className={`nav-item${activePage === 'properties' ? ' nav-item-active' : ''}`}
-              href="#property-list"
+            <NavLink
+              className={({ isActive }) => `nav-item${isActive ? ' nav-item-active' : ''}`}
+              onClick={closeSidebar}
+              to="/apartments"
             >
-              <Building2 aria-hidden="true" />
-              <span>Apartments</span>
-              {activePage === 'properties' && <span className="nav-indicator" />}
-            </a>
-          )}
-          {(role === 'admin' || isSuperadmin) && (
-            <a
-              aria-current={activePage === 'book-property' ? 'page' : undefined}
-              className={`nav-item${activePage === 'book-property' ? ' nav-item-active' : ''}`}
-              href="#book-property"
-            >
-              <BedDouble aria-hidden="true" />
-              <span>Book a property</span>
-              {activePage === 'book-property' && <span className="nav-indicator" />}
-            </a>
+              {({ isActive }) => (
+                <>
+                  <Building2 aria-hidden="true" />
+                  <span>Apartments</span>
+                  {isActive && <span className="nav-indicator" />}
+                </>
+              )}
+            </NavLink>
           )}
           {(role === 'employee' || isSuperadmin) && (
-            <a
-              aria-current={activePage === 'employee-view' ? 'page' : undefined}
-              className={`nav-item${activePage === 'employee-view' ? ' nav-item-active' : ''}`}
-              href="#employee-view"
+            <NavLink
+              className={({ isActive }) => `nav-item${isActive ? ' nav-item-active' : ''}`}
+              onClick={closeSidebar}
+              to="/employee-view"
             >
-              <BedDouble aria-hidden="true" />
-              <span>Employee view</span>
-              {activePage === 'employee-view' && <span className="nav-indicator" />}
-            </a>
+              {({ isActive }) => (
+                <>
+                  <BedDouble aria-hidden="true" />
+                  <span>Employee view</span>
+                  {isActive && <span className="nav-indicator" />}
+                </>
+              )}
+            </NavLink>
           )}
         </nav>
 

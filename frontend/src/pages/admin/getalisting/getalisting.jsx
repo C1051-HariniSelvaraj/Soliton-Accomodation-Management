@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   BedDouble,
   Building2,
+  CalendarPlus,
   CircleAlert,
   LoaderCircle,
   MapPin,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { fetchApartment } from '../../../api/apartments.js'
+import ApartmentBookingPanel from './ApartmentBookingPanel.jsx'
 import DeleteProperty from './DeleteProperty.jsx'
 import './getalisting.css'
 
@@ -19,6 +21,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [isBookingOpen, setIsBookingOpen] = useState(false)
   const flats = apartment?.flats ?? []
   const amenities = apartment?.amenities ?? []
   const roomInstructions = apartment?.room_instructions?.trim() ?? ''
@@ -60,7 +63,7 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
   return (
     <dialog
       aria-labelledby="property-details-heading"
-      className="property-details-dialog"
+      className={`property-details-dialog${isBookingOpen ? ' property-details-dialog-booking' : ''}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           const bounds = event.currentTarget.getBoundingClientRect()
@@ -86,6 +89,15 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
         </div>
         {apartment && !isLoading && !loadError && (
           <div aria-label="Apartment actions" className="property-action-buttons property-heading-actions">
+            <button
+              aria-expanded={isBookingOpen}
+              className="property-action-button property-book-now"
+              onClick={() => setIsBookingOpen((isOpen) => !isOpen)}
+              type="button"
+            >
+              <CalendarPlus aria-hidden="true" />
+              {isBookingOpen ? 'Booking open' : 'Book now'}
+            </button>
             <button
               aria-label="Edit apartment"
               className="property-action-button"
@@ -133,7 +145,8 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
           </button>
         </div>
       ) : apartment ? (
-        <>
+        <div className={`property-details-body${isBookingOpen ? ' property-details-body-booking' : ''}`}>
+          <div className="property-details-content">
           <div className="property-details-summary">
             <p>
               <MapPin aria-hidden="true" />
@@ -248,7 +261,14 @@ function GetAListing({ apartmentId, onClose, onDeleted, onEdit }) {
             </section>
           )}
 
-        </>
+          </div>
+          {isBookingOpen && (
+            <ApartmentBookingPanel
+              apartment={apartment}
+              onClose={() => setIsBookingOpen(false)}
+            />
+          )}
+        </div>
       ) : null}
     </dialog>
   )

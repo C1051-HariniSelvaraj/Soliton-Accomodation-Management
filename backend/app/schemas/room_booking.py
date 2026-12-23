@@ -2,7 +2,14 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class RoomBookingCreate(BaseModel):
@@ -11,6 +18,7 @@ class RoomBookingCreate(BaseModel):
     occupant_name: str = Field(min_length=1, max_length=255)
     gender: Literal["Female", "Male", "Non-binary", "Other", "Prefer not to say"]
     employee_id: str = Field(min_length=1, max_length=100)
+    employee_email: EmailStr
     starts_on: date
     ends_on: date
 
@@ -40,6 +48,7 @@ class RoomBookingRead(BaseModel):
     occupant_name: str
     gender: str
     employee_id: str
+    employee_email: EmailStr | None
     starts_on: date
     ends_on: date
     created_at: datetime

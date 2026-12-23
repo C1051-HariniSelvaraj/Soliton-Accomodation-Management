@@ -14,7 +14,7 @@ import Sidebar from '../../components/sidebar/Sidebar.jsx'
 import { useCurrentRole } from '../../shared/hooks/useCurrentRole.jsx'
 import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../shared/utils/bookingDates.js'
 import './EmployeeProperties.css'
-import '../admin/bookproperty/BookProperty.css'
+import '../../shared/accommodationBrowse.css'
 
 function EmployeeProperties() {
   const { role, isSidebarOpen } = useCurrentRole()
@@ -120,7 +120,7 @@ function EmployeeProperties() {
 
   return (
     <div className={`book-property-layout employee-properties-layout ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-      <Sidebar activePage="employee-view" />
+      <Sidebar />
       <main className="book-property-main" id="main-content">
         <div className="book-property-content">
           <div className="book-property-header-row">

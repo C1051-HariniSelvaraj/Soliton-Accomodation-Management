@@ -41,7 +41,7 @@ function BedGrid({
                           && selectedBed.bedNumber === bedNumber
                         const bedLabel = `Bed ${bedNumber}, ${room.room_label}, ${flat.flat_number}`
                         const occupantLabel = booking
-                          ? `${booking.occupant_name}, ${booking.employee_id}, ${booking.gender}, ${booking.starts_on} to ${booking.ends_on}`
+                          ? `${booking.occupant_name}, ${booking.employee_id}, ${booking.employee_email || ''}, ${booking.gender}, ${booking.starts_on} to ${booking.ends_on}`
                           : undefined
 
                         return (
@@ -73,6 +73,7 @@ function BedGrid({
                                   <span>
                                     {booking.occupant_name} · {booking.employee_id}
                                   </span>
+                                  {booking.employee_email && <span>{booking.employee_email}</span>}
                                   <span>{booking.gender}</span>
                                   <span>{booking.starts_on} to {booking.ends_on}</span>
                                 </div>

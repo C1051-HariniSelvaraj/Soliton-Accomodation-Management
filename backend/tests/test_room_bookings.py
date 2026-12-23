@@ -47,6 +47,7 @@ def make_booking(room: Room, *, bed_number: int, starts_on: date, ends_on: date)
         occupant_name="Taylor Employee",
         gender="Prefer not to say",
         employee_id="EMP-100",
+        employee_email="taylor@example.com",
         starts_on=starts_on,
         ends_on=ends_on,
     )
@@ -188,6 +189,20 @@ def test_room_booking_must_start_tomorrow_or_later() -> None:
     engine.dispose()
 
 
+def test_room_booking_requires_valid_employee_email() -> None:
+    with pytest.raises(ValidationError):
+        RoomBookingCreate(
+            room_id="a10a5d8a-fb9e-4d73-a81f-43e8dbe45732",
+            bed_number=1,
+            occupant_name="Taylor Employee",
+            gender="Female",
+            employee_id="EMP-100",
+            employee_email="not-an-email",
+            starts_on=date.today() + timedelta(days=1),
+            ends_on=date.today() + timedelta(days=2),
+        )
+
+
 def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
     engine = create_engine(
         "sqlite://",
@@ -222,11 +237,13 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
                 "occupant_name": "Taylor Employee",
                 "gender": "Prefer not to say",
                 "employee_id": "EMP-100",
+                "employee_email": "taylor@example.com",
                 "starts_on": starts_on.isoformat(),
                 "ends_on": ends_on.isoformat(),
             },
         )
         assert response.status_code == 201
+        assert response.json()["employee_email"] == "taylor@example.com"
         booking_id = response.json()["id"]
 
         availability_params = {
@@ -249,6 +266,7 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
                 "occupant_name": "Second Employee",
                 "gender": "Other",
                 "employee_id": "EMP-101",
+                "employee_email": "second@example.com",
                 "starts_on": starts_on.isoformat(),
                 "ends_on": ends_on.isoformat(),
             },
@@ -270,6 +288,7 @@ def test_room_booking_api_creates_lists_and_cancels_bookings() -> None:
                 "occupant_name": "Second Employee",
                 "gender": "Other",
                 "employee_id": "EMP-101",
+                "employee_email": "second@example.com",
                 "starts_on": (starts_on + timedelta(days=3)).isoformat(),
                 "ends_on": (starts_on + timedelta(days=7)).isoformat(),
             },

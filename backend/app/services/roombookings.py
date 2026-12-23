@@ -134,6 +134,7 @@ def create_room_booking(
         occupant_name=booking_data.occupant_name,
         gender=booking_data.gender,
         employee_id=booking_data.employee_id,
+        employee_email=str(booking_data.employee_email),
         starts_on=booking_data.starts_on,
         ends_on=booking_data.ends_on,
     )
