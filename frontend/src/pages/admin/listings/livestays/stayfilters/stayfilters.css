@@ -1,0 +1,41 @@
+.stay-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stay-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stay-filters select,
+.stay-filters button {
+  min-width: 160px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #101828;
+  font: inherit;
+}
+
+.stay-filters button {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.stay-filters select:disabled {
+  background: #f2f4f7;
+  color: #98a2b3;
+}
+
+.stay-filters-error {
+  width: 100%;
+  color: #c4320a;
+}

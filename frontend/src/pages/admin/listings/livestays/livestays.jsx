@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Sidebar from '../../../../components/sidebar/Sidebar.jsx'
 import { useCurrentRole } from '../../../../shared/hooks/useCurrentRole.jsx'
 import { fetchLiveStays } from '../../../../api/stays.js'
+import StayFilters, { EMPTY_FILTERS } from './stayfilters/stayfilters.jsx'
 import './livestays.css'
 
 const PAGE_SIZE = 100
@@ -50,6 +51,14 @@ function LiveStays() {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+
+  const filteredStays = stays.filter((stay) =>
+    (!filters.apartmentName || stay.apartment_name === filters.apartmentName)
+    && (!filters.flatNumber || stay.flat_number === filters.flatNumber)
+    && (!filters.roomLabel || stay.room_label === filters.roomLabel),
+  )
+
   if (role !== 'admin' && role !== 'superadmin') {
     return null
   }
@@ -63,6 +72,8 @@ function LiveStays() {
           <Link className="live-stays-back" to="/apartments">← Back to apartments</Link>
           <h1>Live stays</h1>
           <p>People currently staying across all apartments.</p>
+
+          <StayFilters filters={filters} onChange={setFilters} />
 
           {isLoading && <p role="status">Loading…</p>}
 
