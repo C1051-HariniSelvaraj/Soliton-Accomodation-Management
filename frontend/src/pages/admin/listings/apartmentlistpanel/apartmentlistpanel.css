@@ -1,0 +1,286 @@
+.listings-panel {
+  overflow: hidden;
+}
+
+.listings-heading {
+  display: flex;
+  min-height: 77px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.listings-heading h2 {
+  margin: 0;
+  color: #25352c;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+}
+
+.listings-heading p {
+  margin: 4px 0 0;
+  color: #89948c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.count-badge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #e5eddd;
+  border-radius: 20px;
+  color: #64834f;
+  background: #f5f9f0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.property-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 18px 20px;
+  list-style: none;
+}
+
+.list-state {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.list-state strong {
+  margin-top: 12px;
+  color: #405147;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.list-state p {
+  max-width: 270px;
+  margin: 6px 0 0;
+  color: #8a968e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.empty-building {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  color: #87a574;
+  background: #f2f7ed;
+}
+
+.empty-building svg {
+  width: 27px;
+  height: 27px;
+}
+
+.list-error .state-symbol {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: #a34a3d;
+  background: #fff0ed;
+}
+
+.list-error .state-symbol svg {
+  width: 20px;
+  height: 20px;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  color: #7c9e64;
+  animation: spin 750ms linear infinite;
+}
+
+.list-state .loading-spinner + p {
+  margin-top: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 680px) {
+  .listings-heading {
+    padding: 15px;
+  }
+
+  .property-list {
+    padding: 15px;
+  }
+}
+
+/* Apartment card */
+
+.property-list-item {
+  min-width: 0;
+}
+
+.property-card {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #edf0ec;
+  border-radius: 10px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.property-card:hover {
+  border-color: #d7e4ca;
+  box-shadow: 0 4px 12px rgb(31 51 39 / 7%);
+  transform: translateY(-1px);
+}
+
+.property-card:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 3px;
+}
+
+.property-card-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e8eddf;
+  border-radius: 10px;
+  color: #6b8c56;
+  background: #f4f7ef;
+}
+
+.property-card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.property-card-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.property-card-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.property-card-title h3 {
+  overflow: hidden;
+  margin: 0;
+  color: #2b3b32;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.property-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: #61804e;
+  font-size: 10px;
+  font-weight: 570;
+}
+
+.property-status span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #90bf68;
+}
+
+.property-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 7px 0 10px;
+  color: #7d8981;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.property-address svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  color: #94a38f;
+}
+
+.property-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  color: #929d95;
+  font-size: 10px;
+}
+
+.property-card-meta strong {
+  color: #4a5d50;
+  font-weight: 650;
+}
+
+.property-card-bed-count {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: #65756a;
+  background: #f4f7f1;
+  font-size: 11px;
+}
+
+.property-card-bed-count svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: #6b8c56;
+}
+
+.property-card-bed-count strong {
+  color: #33483a;
+  font-weight: 700;
+}
+
+.meta-divider {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #b5beb8;
+}

@@ -4,6 +4,7 @@ import Listings from './pages/admin/listings/listings.jsx'
 import CurrentRoleProvider from './shared/hooks/CurrentRoleProvider.jsx'
 import { useCurrentRole } from './shared/hooks/useCurrentRole.jsx'
 import { getDefaultPathForRole } from './shared/utils/routes.js'
+import LiveStays from './pages/admin/listings/livestays/livestays.jsx'
 
 function RequireRole({ allow, children }) {
   const { role, isSuperadmin } = useCurrentRole()
@@ -27,6 +28,14 @@ function AppRoutes() {
           </RequireRole>
         )}
         path="/apartments"
+      />
+      <Route
+        element={(
+          <RequireRole allow={['admin']}>
+            <LiveStays />
+          </RequireRole>
+        )}
+        path="/live-stays"
       />
       <Route
         element={(

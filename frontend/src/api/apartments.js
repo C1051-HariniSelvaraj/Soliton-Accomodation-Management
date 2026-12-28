@@ -1,6 +1,6 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
-async function readResponse(response) {
+export async function readResponse(response) {
   const contentType = response.headers.get('content-type') || ''
   const responseBody = await response.text()
   let payload

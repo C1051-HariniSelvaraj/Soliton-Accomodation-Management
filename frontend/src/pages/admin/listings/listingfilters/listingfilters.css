@@ -1,0 +1,105 @@
+.page-heading-actions .location-filter {
+  display: grid;
+  min-width: 180px;
+  gap: 6px;
+  margin: 0;
+}
+
+.page-heading-actions .location-filter select {
+  width: 100%;
+}
+
+.page-heading-actions .location-filter label,
+.page-heading-actions .location-filter select {
+  font-size: 12px;
+}
+
+.apartment-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+
+.apartment-date-range label {
+  color: #536258;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.apartment-date-range input {
+  width: 132px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  color: #26372e;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.apartment-date-range input:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.property-name-search {
+  display: grid;
+  width: 230px;
+  min-width: min(220px, 100%);
+  gap: 6px;
+  color: #536258;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.property-name-search-input {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #dfe5de;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.property-name-search-input:focus-within {
+  border-color: #8ead76;
+  box-shadow: 0 0 0 3px rgb(149 186 121 / 17%);
+}
+
+.property-name-search-input svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: #89948c;
+}
+
+.property-name-search-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #26372e;
+  background: transparent;
+  font-size: 12px;
+}
+
+@media (max-width: 680px) {
+  .page-heading-actions .location-filter {
+    flex: 0 1 180px;
+  }
+
+  .property-name-search {
+    flex: 1 1 220px;
+  }
+
+  .apartment-date-range {
+    flex: 0 1 280px;
+  }
+
+  .apartment-date-range input {
+    width: 100%;
+  }
+}
