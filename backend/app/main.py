@@ -11,7 +11,7 @@ from app.api.deletelisting import router as delete_apartment_router
 from app.api.getlisting import router as get_apartment_router
 from app.api.roombookings import router as room_booking_router
 from app.api.updatelisting import router as update_apartment_router
-from app.api.livestays import router as admin_stays
+from app.api.stays import router as admin_stays
 
 
 logger = logging.getLogger("app.errors")

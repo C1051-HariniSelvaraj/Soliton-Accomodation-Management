@@ -5,6 +5,21 @@
   margin-left: auto;
 }
 
+.stay-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.stay-tabs button {
+  padding: 8px 16px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #101828;
+  cursor: pointer;
+}
+.stay-tabs button[aria-pressed='true'] {
+  background: #2f5bea;
+  border-color: #2f5bea;
+  color: #fff;
+}
+
 .live-stays-button {
   margin-left: auto;
   padding: 8px 16px;

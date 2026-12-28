@@ -31,7 +31,7 @@ function AppRoutes() {
       />
       <Route
         element={(
-          <RequireRole allow={['admin']}>
+          <RequireRole allow={['admin']}> {/*checks if the user is admin and allows to access livestays */}
             <LiveStays />
           </RequireRole>
         )}

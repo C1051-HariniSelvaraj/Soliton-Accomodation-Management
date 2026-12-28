@@ -135,6 +135,8 @@ Employees never see other occupants' details.
 ## 10. ADR (Architecture Decision Records)
 Record any future deviation from this design here.
 
+-- can add booked date and time to the stays table
+
 | ID | Date | Original design | Change | Reason | Impact |
 |---|---|---|---|---|---|
 | | | | | | |

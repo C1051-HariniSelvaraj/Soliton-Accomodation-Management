@@ -34,7 +34,7 @@ function ApartmentListPanel({
               : `${apartments.length} listed`}
           </span>
         )}
-        <Link className="live-stays-button" to="/live-stays">Live stays</Link>
+        <Link className="live-stays-button" to="/live-stays">Live stays</Link> //changes the browser url
       </div>
 
       {loadError ? (

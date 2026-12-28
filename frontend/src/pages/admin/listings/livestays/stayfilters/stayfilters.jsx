@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { fetchApartment, fetchApartments } from '../../../../../api/apartments.js'
+import LocationFilter from '../../../../../components/filters/location-filter/LocationFilter.jsx'
 import './stayfilters.css'
 
 export const EMPTY_FILTERS = {
+  city: '',
   apartmentId: '',
   apartmentName: '',
   flatNumber: '',
@@ -13,6 +15,8 @@ function StayFilters({ filters, onChange }) {
   const [apartments, setApartments] = useState([])
   const [details, setDetails] = useState(null)
   const [error, setError] = useState('')
+  // What is selected in the dropdowns but not yet applied
+  const [draft, setDraft] = useState(filters)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -28,10 +32,10 @@ function StayFilters({ filters, onChange }) {
 
   // Load flats and rooms for the chosen apartment
   useEffect(() => {
-    if (!filters.apartmentId) return undefined
+    if (!draft.apartmentId) return undefined
     const controller = new AbortController()
 
-    fetchApartment(filters.apartmentId, { signal: controller.signal })
+    fetchApartment(draft.apartmentId, { signal: controller.signal })
       .then((result) => {
         setDetails(result)
         setError('')
@@ -41,26 +45,58 @@ function StayFilters({ filters, onChange }) {
       })
 
     return () => controller.abort()
-  }, [filters.apartmentId])
+  }, [draft.apartmentId])
+
+  // The apartment list follows the chosen location
+  const cities = [...new Set(apartments.map((apartment) => apartment.city))].sort()
+  const cityApartments = apartments.filter(
+    (apartment) => !draft.city || apartment.city === draft.city,
+  )
 
   // Ignore details left over from a previously selected apartment
-  const flats = details && String(details.id) === filters.apartmentId ? details.flats : []
-  const selectedFlat = flats.find((flat) => String(flat.flat_number) === filters.flatNumber)
+  const flats = details && String(details.id) === draft.apartmentId ? details.flats : []
+  const selectedFlat = flats.find((flat) => String(flat.flat_number) === draft.flatNumber)
   const rooms = selectedFlat?.rooms ?? []
+
+  function handleCityChange(city) {
+    setDraft({ ...EMPTY_FILTERS, city })
+  }
 
   function handleApartmentChange(event) {
     const id = event.target.value
     const apartment = apartments.find((item) => String(item.id) === id)
-    onChange({ ...EMPTY_FILTERS, apartmentId: id, apartmentName: apartment?.name ?? '' })
+    setDraft({
+      ...EMPTY_FILTERS,
+      city: draft.city,
+      apartmentId: id,
+      apartmentName: apartment?.name ?? '',
+    })
+  }
+
+  function handleSearch(event) {
+    event.preventDefault()
+    onChange(draft)
+  }
+
+  function handleClear() {
+    setDraft(EMPTY_FILTERS)
+    onChange(EMPTY_FILTERS)
   }
 
   return (
-    <div className="stay-filters">
+    <form className="stay-filters" onSubmit={handleSearch}>
+      <LocationFilter
+        cities={cities}
+        id="stay-location-filter"
+        onChange={handleCityChange}
+        selectedCity={draft.city}
+      />
+
       <label>
         Apartment
-        <select value={filters.apartmentId} onChange={handleApartmentChange}>
+        <select value={draft.apartmentId} onChange={handleApartmentChange}>
           <option value="">All apartments</option>
-          {apartments.map((apartment) => (
+          {cityApartments.map((apartment) => (
             <option key={apartment.id} value={apartment.id}>{apartment.name}</option>
           ))}
         </select>
@@ -69,9 +105,9 @@ function StayFilters({ filters, onChange }) {
       <label>
         Flat no.
         <select
-          disabled={!filters.apartmentId}
-          onChange={(event) => onChange({ ...filters, flatNumber: event.target.value, roomLabel: '' })}
-          value={filters.flatNumber}
+          disabled={!draft.apartmentId}
+          onChange={(event) => setDraft({ ...draft, flatNumber: event.target.value, roomLabel: '' })}
+          value={draft.flatNumber}
         >
           <option value="">All flats</option>
           {flats.map((flat) => (
@@ -83,9 +119,9 @@ function StayFilters({ filters, onChange }) {
       <label>
         Room no.
         <select
-          disabled={!filters.flatNumber}
-          onChange={(event) => onChange({ ...filters, roomLabel: event.target.value })}
-          value={filters.roomLabel}
+          disabled={!draft.flatNumber}
+          onChange={(event) => setDraft({ ...draft, roomLabel: event.target.value })}
+          value={draft.roomLabel}
         >
           <option value="">All rooms</option>
           {rooms.map((room) => (
@@ -94,10 +130,11 @@ function StayFilters({ filters, onChange }) {
         </select>
       </label>
 
-      <button onClick={() => onChange(EMPTY_FILTERS)} type="button">Clear filters</button>
+      <button className="stay-filters-search" type="submit">Search</button>
+      <button onClick={handleClear} type="button">Clear filters</button>
 
       {error && <p className="stay-filters-error" role="alert">{error}</p>}
-    </div>
+    </form>
   )
 }
 

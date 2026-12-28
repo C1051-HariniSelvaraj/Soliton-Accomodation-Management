@@ -3,13 +3,13 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
-from app.schemas.livestays import LiveStay
-from app.services import livestays as stay_service
+from app.schemas.stays import LiveStay
+from app.services import stays as stay_service
 
-def list_live_stays(db: Session, *, limit: int, offset: int) -> list[LiveStay]:
+def list_stays(db: Session, *, period: str, limit: int, offset: int) -> list[LiveStay]:
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    bookings = stay_service.list_live_stays(
-        db, today=today, limit=limit, offset=offset
+    bookings = stay_service.list_stays(
+        db, period=period, today=today, limit=limit, offset=offset
     )
     return [
         LiveStay(

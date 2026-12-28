@@ -39,3 +39,10 @@
   width: 100%;
   color: #c4320a;
 }
+
+.stay-filters .stay-filters-search {
+  background: #2f5bea;
+  border-color: #2f5bea;
+  color: #fff;
+  font-weight: 600;
+}

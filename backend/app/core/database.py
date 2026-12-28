@@ -24,7 +24,7 @@ def _get_session_factory() -> sessionmaker[Session]:
     engine: Engine = create_engine(database_url, pool_pre_ping=True)
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
-
+#Opens a database session and closes it afterwards
 def get_db() -> Generator[Session, None, None]:
     session = _get_session_factory()()
     try:

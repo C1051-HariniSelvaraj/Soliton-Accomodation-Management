@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Sidebar from '../../../../components/sidebar/Sidebar.jsx'
 import { useCurrentRole } from '../../../../shared/hooks/useCurrentRole.jsx'
-import { fetchLiveStays } from '../../../../api/stays.js'
+import { fetchStays } from '../../../../api/stays.js'
 import StayFilters, { EMPTY_FILTERS } from './stayfilters/stayfilters.jsx'
 import './livestays.css'
 
 const PAGE_SIZE = 100
+const PERIODS = [['live', 'Live stays'], ['past', 'Past stays'], ['all', 'All stays']]
+const HEADINGS = ['Employee ID', 'Name', 'Email', 'Gender', 'Apartment', 'City',
+  'Flat', 'Room', 'Bed', 'Check-in', 'Check-out']
 
-//Requests 100 rows at a time until none are left
-async function fetchAllLiveStays(signal) {
+// Requests 100 rows at a time until none are left
+async function fetchAllStays(period, signal) {
   const allStays = []
 
   for (let offset = 0; ; offset += PAGE_SIZE) {
-    const page = await fetchLiveStays({ limit: PAGE_SIZE, offset, signal })
+    const page = await fetchStays({ period, limit: PAGE_SIZE, offset, signal })
     allStays.push(...page)
     if (page.length < PAGE_SIZE) return allStays
   }
@@ -25,36 +28,45 @@ function LiveStays() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [period, setPeriod] = useState('live')
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
 
-  //Starts the fetch when the page opens or you retry
+  // Fetches when the page opens, the tab changes or you retry
   useEffect(() => {
-    const controller = new AbortController() //to cancel an onngoing api request
+    const controller = new AbortController()
 
-    fetchAllLiveStays(controller.signal) //backend api call
+    fetchAllStays(period, controller.signal)
       .then((results) => {
         setStays(results)
         setLoadError('')
       })
-      .catch((error) => { //if the req was canceled intentionally , dont set the error
+      .catch((error) => {
         if (error.name !== 'AbortError') setLoadError(error.message)
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false)
       })
 
-    return () => controller.abort() // cleanup function to cancel the req if the component unmounts
-  }, [loadAttempt])
+    return () => controller.abort()
+  }, [loadAttempt, period])
 
-  function handleRetry() { //retries the api request
+  function changePeriod(nextPeriod) {
+    if (nextPeriod === period) return
+    setStays([])
+    setIsLoading(true)
+    setLoadError('')
+    setPeriod(nextPeriod)
+  }
+
+  function handleRetry() {
     setIsLoading(true)
     setLoadError('')
     setLoadAttempt((attempt) => attempt + 1)
   }
 
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-
   const filteredStays = stays.filter((stay) =>
-    (!filters.apartmentName || stay.apartment_name === filters.apartmentName)
+    (!filters.city || stay.city === filters.city)
+    && (!filters.apartmentName || stay.apartment_name === filters.apartmentName)
     && (!filters.flatNumber || stay.flat_number === filters.flatNumber)
     && (!filters.roomLabel || stay.room_label === filters.roomLabel),
   )
@@ -70,8 +82,21 @@ function LiveStays() {
       <main className="main-content" id="main-content">
         <div className="page-content">
           <Link className="live-stays-back" to="/apartments">← Back to apartments</Link>
-          <h1>Live stays</h1>
-          <p>People currently staying across all apartments.</p>
+          <h1>Stays</h1>
+          <p>Stays across all apartments.</p>
+
+          <div className="stay-tabs">
+            {PERIODS.map(([value, label]) => (
+              <button
+                aria-pressed={period === value}
+                key={value}
+                onClick={() => changePeriod(value)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
           <StayFilters filters={filters} onChange={setFilters} />
 
@@ -84,24 +109,23 @@ function LiveStays() {
             </div>
           )}
 
-          {!isLoading && !loadError && stays.length === 0 && (
-            <p>Nobody is staying right now.</p>
+          {!isLoading && !loadError && filteredStays.length === 0 && (
+            <p>No stays found.</p>
           )}
 
-          {!isLoading && !loadError && stays.length > 0 && (
+          {!isLoading && !loadError && filteredStays.length > 0 && (
             <div className="live-stays-table-wrap">
               <table className="live-stays-table">
                 <thead>
                   <tr>
-                    {['Employee ID', 'Name', 'Email', 'Gender', 'Apartment', 'City',
-                      'Flat', 'Room', 'Bed', 'Check-in', 'Check-out'].map((heading) => (
+                    {HEADINGS.map((heading) => (
                       <th key={heading} scope="col">{heading}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {stays.map((stay) => (
-                    <tr key={`${stay.apartment_name}-${stay.flat_number}-${stay.room_label}-${stay.bed_number}-${stay.employee_id}`}>
+                  {filteredStays.map((stay) => (
+                    <tr key={`${stay.apartment_name}-${stay.flat_number}-${stay.room_label}-${stay.bed_number}-${stay.employee_id}-${stay.starts_on}`}>
                       <td>{stay.employee_id}</td>
                       <td>{stay.name}</td>
                       <td>{stay.email || '—'}</td>
