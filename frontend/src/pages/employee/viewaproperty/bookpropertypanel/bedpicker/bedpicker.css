@@ -1,0 +1,114 @@
+.bed-picker {
+  display: grid;
+  gap: 12px;
+}
+
+.bed-picker-flat h4 {
+  margin: 0 0 6px;
+  color: #2b3b32;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bed-picker-rooms {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e7ebe5;
+  border-radius: 10px;
+  list-style: none;
+}
+
+.bed-picker-room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid #eef1ec;
+}
+
+.bed-picker-room:first-child {
+  border-top: 0;
+}
+
+.bed-picker-room-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #33483a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bed-picker-room-name svg {
+  width: 14px;
+  height: 14px;
+  color: #6b8c56;
+}
+
+.bed-picker-beds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bed-picker-bed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid #b9d3a3;
+  border-radius: 999px;
+  color: #3f6a2c;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.bed-picker-bed svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bed-picker-bed:hover:not(:disabled) {
+  background: #f2f8ec;
+}
+
+.bed-picker-bed:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.bed-picker-bed-selected,
+.bed-picker-bed-selected:hover:not(:disabled) {
+  border-color: #8ead76;
+  color: #1c3323;
+  background: #c4ee89;
+}
+
+.bed-picker-bed-booked {
+  border-color: #dfe4de;
+  color: #8f9a93;
+  background: #e4e8e3;
+  cursor: not-allowed;
+}
+
+.bed-picker-bed-booked svg {
+  fill: currentColor;
+}
+
+.bed-picker-bed:disabled:not(.bed-picker-bed-booked) {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.bed-picker-empty {
+  margin: 0;
+  color: #8a968e;
+  font-size: 12px;
+}

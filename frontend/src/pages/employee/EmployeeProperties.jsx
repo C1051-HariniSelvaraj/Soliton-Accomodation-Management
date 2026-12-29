@@ -8,7 +8,11 @@ import {
   MapPin,
   Search,
 } from 'lucide-react'
-import { fetchApartmentAvailability, fetchApartments } from '../../api/apartments.js'
+import {
+  fetchApartmentAvailability,
+  fetchApartments,
+  fetchCurrentUser,
+} from '../../api/apartments.js'
 import LocationFilter from '../../components/filters/location-filter/LocationFilter.jsx'
 import Sidebar from '../../components/sidebar/Sidebar.jsx'
 import { useCurrentRole } from '../../shared/hooks/useCurrentRole.jsx'
@@ -27,11 +31,32 @@ function EmployeeProperties() {
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [availabilityAttempt, setAvailabilityAttempt] = useState(0)
+  const [currentUser, setCurrentUser] = useState(null)
+  const [currentUserError, setCurrentUserError] = useState('')
+  const [currentUserAttempt, setCurrentUserAttempt] = useState(0)
   const [selectedCity, setSelectedCity] = useState('')
   const [searchText, setSearchText] = useState('')
   const [stayDates, setStayDates] = useState(createInitialBookingDates)
   const [selectedApartment, setSelectedApartment] = useState(null)
   const { startsOn, endsOn } = stayDates
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchCurrentUser({ signal: controller.signal })
+      .then((user) => {
+        setCurrentUser(user)
+        setCurrentUserError('')
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setCurrentUser(null)
+          setCurrentUserError(error.message)
+        }
+      })
+
+    return () => controller.abort()
+  }, [currentUserAttempt])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -136,6 +161,17 @@ function EmployeeProperties() {
                 </span>
               </label>
             </section>
+            {currentUserError && (
+              <div className="book-property-availability-error" role="alert">
+                <span>Your profile could not be loaded: {currentUserError}</span>
+                <button
+                  onClick={() => setCurrentUserAttempt((attempt) => attempt + 1)}
+                  type="button"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
           </div>
 
           <section aria-labelledby="employee-properties-heading" className="book-property-results">
@@ -273,6 +309,7 @@ function EmployeeProperties() {
       endsOn={endsOn}
       onClose={() => setSelectedApartment(null)}
       startsOn={startsOn}
+      userGender={currentUser?.gender}
       />
       )}
     </div>

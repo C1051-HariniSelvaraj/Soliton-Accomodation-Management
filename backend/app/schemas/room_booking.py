@@ -39,6 +39,23 @@ class RoomBookingCreate(BaseModel):
         return self
 
 
+class SelfBookingCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    room_id: UUID
+    bed_number: int = Field(ge=1)
+    starts_on: date
+    ends_on: date
+
+    @model_validator(mode="after")
+    def validate_dates(self) -> "SelfBookingCreate":
+        if self.starts_on < date.today() + timedelta(days=1):
+            raise ValueError("Check-in date must be tomorrow or later")
+        if self.ends_on <= self.starts_on:
+            raise ValueError("Check-out date must be after check-in date")
+        return self
+
+
 class RoomBookingRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

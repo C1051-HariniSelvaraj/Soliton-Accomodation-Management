@@ -46,6 +46,16 @@ class RoomBooking(Base):
         ForeignKey("rooms.id", ondelete="CASCADE"),
         nullable=False,
     )
+    user_id: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=True,
+    )
+    booked_by: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=True,
+    )
     bed_number: Mapped[int] = mapped_column(Integer, nullable=False)
     occupant_name: Mapped[str] = mapped_column(String(255), nullable=False)
     gender: Mapped[str] = mapped_column(String(50), nullable=False)

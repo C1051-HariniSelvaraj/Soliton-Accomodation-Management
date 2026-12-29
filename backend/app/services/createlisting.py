@@ -19,6 +19,10 @@ def _default_room_name(index: int) -> str:
     return f"Room {suffix}"
 
 
+def _flat_type(bedroom_count: int) -> str:
+    return f"{bedroom_count} BHK"
+
+
 def create_apartment(db: Session, apartment_data: ApartmentCreate) -> Apartment:
     normalized_name = apartment_data.name.strip().lower()
     existing_apartment_id = db.scalar(
@@ -48,11 +52,12 @@ def create_apartment(db: Session, apartment_data: ApartmentCreate) -> Apartment:
         apartment.flats.append(
             Flat(
                 flat_number=flat_data.flat_name or f"Flat {flat_index}",
-                flat_type="Shared accommodation",
+                flat_type=_flat_type(len(rooms)),
                 bedrooms=len(rooms),
                 rooms=rooms,
             )
         )
+
 
     db.add(apartment)
     try:

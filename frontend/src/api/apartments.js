@@ -15,12 +15,16 @@ export async function readResponse(response) {
 
   if (!response.ok) {
     const detail = payload?.detail || responseBody.trim()
-    const message = Array.isArray(detail)
-      ? detail.map((issue) => issue.msg).join(', ')
-      : detail || `The API returned HTTP ${response.status}.`
+    const code = typeof detail === 'object' ? detail.code : payload?.code
+    const detailMessage = typeof detail === 'object' ? detail.message : detail
+    const message = Array.isArray(detailMessage)
+      ? detailMessage.map((issue) => issue.msg).join(', ')
+      : detailMessage || `The API returned HTTP ${response.status}.`
     const requestId = payload?.error_id || response.headers.get('x-request-id')
 
-    throw new Error(requestId ? `${message} (Request ID: ${requestId})` : message)
+    const error = new Error(requestId ? `${message} (Request ID: ${requestId})` : message)
+    error.code = code
+    throw error
   }
 
   if (response.status === 204) {
@@ -88,6 +92,24 @@ export async function fetchRoomBookings(apartmentId, startsOn, endsOn, { signal 
 export async function fetchApartmentAvailability(startsOn, endsOn, { signal } = {}) {
   const query = new URLSearchParams({ starts_on: startsOn, ends_on: endsOn })
   const response = await fetch(`${API_BASE_URL}/apartments/availability?${query}`, { signal })
+  return readResponse(response)
+}
+
+export async function fetchCurrentUser({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/me`, { signal })
+  return readResponse(response)
+}
+
+export async function createSelfBooking(apartmentId, booking) {
+  const response = await fetch(
+    `${API_BASE_URL}/apartments/${encodeURIComponent(apartmentId)}/self-bookings`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(booking),
+    },
+  )
+
   return readResponse(response)
 }
 

@@ -1,0 +1,401 @@
+.book-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px 0 0 14px;
+  color: #23322c;
+  background: #fff;
+  box-shadow: -12px 0 40px rgb(20 32 26 / 22%);
+}
+
+.book-panel[open] {
+  display: flex;
+  flex-direction: column;
+  animation: book-panel-slide 220ms ease-out;
+}
+
+.book-panel::backdrop {
+  background: rgb(20 32 26 / 35%);
+}
+
+@keyframes book-panel-slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+
+.book-panel-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.book-panel-header h2 {
+  margin: 0;
+  color: #1b2b23;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.book-panel-header p {
+  margin: 4px 0 0;
+  color: #78857d;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.book-panel-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e3e8e1;
+  border-radius: 8px;
+  color: #536258;
+  background: #fff;
+  cursor: pointer;
+}
+
+.book-panel-close:hover {
+  background: #f2f7ed;
+}
+
+.book-panel-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Body */
+
+.book-panel-body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 20px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.book-panel-section {
+  display: grid;
+  gap: 10px;
+}
+
+.book-panel-section h3 {
+  margin: 0;
+  color: #25352c;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.book-panel-policy {
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.book-panel-policy-female {
+  color: #9b2c63;
+  background: #fdeef5;
+}
+
+.book-panel-policy-male {
+  color: #1f5a99;
+  background: #eaf3fd;
+}
+
+.book-panel-note {
+  margin: 0;
+  color: #78857d;
+  font-size: 12px;
+}
+
+.book-panel-warning,
+.book-panel-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0d7d2;
+  border-radius: 8px;
+  color: #8d4035;
+  background: #fff6f4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.book-panel-warning svg,
+.book-panel-error svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.book-panel-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: #4a5d50;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.book-panel-address svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #94a38f;
+}
+
+.book-panel-map-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  color: #456b37;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.book-panel-map-link:hover {
+  text-decoration: underline;
+}
+
+.book-panel-map-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Bed legend and loading */
+
+.book-panel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: #78857d;
+  font-size: 11px;
+}
+
+.book-panel-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-panel-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.book-panel-legend-available {
+  border: 1.5px solid #b9d3a3;
+  background: #fff;
+}
+
+.book-panel-legend-booked {
+  background: #e4e8e3;
+}
+
+.book-panel-loading {
+  margin-left: auto;
+}
+
+.book-panel-spinner {
+  width: 13px;
+  height: 13px;
+  color: #7c9e64;
+  animation: book-panel-spin 750ms linear infinite;
+}
+
+@keyframes book-panel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.book-panel-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.book-panel-state p {
+  margin: 0;
+}
+
+.book-panel-state svg {
+  width: 22px;
+  height: 22px;
+}
+
+.book-panel-state-error {
+  color: #8d4035;
+}
+
+/* Footer */
+
+.book-panel-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid #edf0ec;
+  background: #fbfcfa;
+}
+
+.book-panel-summary {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: #78857d;
+  font-size: 12px;
+}
+
+.book-panel-summary strong {
+  color: #25352c;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons */
+
+.book-panel-primary,
+.book-panel-secondary {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.book-panel-primary {
+  flex: 0 0 auto;
+  color: #1c3323;
+  background: #c4ee89;
+}
+
+.book-panel-primary:hover:not(:disabled) {
+  background: #b6e574;
+}
+
+.book-panel-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.book-panel-secondary {
+  border-color: #dfe5de;
+  color: #3f5646;
+  background: #fff;
+}
+
+.book-panel-secondary:hover {
+  background: #f2f7ed;
+}
+
+.book-panel-close:focus-visible,
+.book-panel-map-link:focus-visible,
+.book-panel-primary:focus-visible,
+.book-panel-secondary:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+/* Confirmation */
+
+.book-panel-success {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 16px;
+  border: 1px solid #e1ecd7;
+  border-radius: 12px;
+  color: #456b37;
+  background: #f0f7e9;
+  text-align: center;
+}
+
+.book-panel-success svg {
+  width: 36px;
+  height: 36px;
+}
+
+.book-panel-success h3 {
+  margin: 8px 0 4px;
+  color: #2f4d24;
+  font-size: 16px;
+}
+
+.book-panel-success p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.book-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .book-panel {
+    border-radius: 0;
+  }
+
+  .book-panel-header,
+  .book-panel-body,
+  .book-panel-footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-panel[open] {
+    animation: none;
+  }
+
+  .book-panel-spinner {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

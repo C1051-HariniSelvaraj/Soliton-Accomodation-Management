@@ -1,0 +1,173 @@
+.property-details {
+  display: grid;
+  gap: 12px;
+}
+
+.property-details-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.property-details h3 {
+  margin: 0;
+  color: #25352c;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* Legend */
+
+.property-details-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: #78857d;
+  font-size: 11px;
+}
+
+.property-details-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.property-details-legend .property-details-bed {
+  width: 20px;
+  height: 20px;
+}
+
+.property-details-legend .property-details-bed svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Flats */
+
+.property-details-flat-list {
+  display: grid;
+  gap: 10px;
+}
+
+.property-details-flat {
+  overflow: hidden;
+  border: 1px solid #e7ebe5;
+  border-radius: 10px;
+}
+
+.property-details-flat-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 11px 14px;
+  background: #f7f9f5;
+}
+
+.property-details-flat-heading h4 {
+  margin: 0;
+  color: #2b3b32;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.property-details-flat-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #65756a;
+  font-size: 12px;
+}
+
+.property-details-flat-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.property-details-flat-stats svg,
+.property-details-room-name svg {
+  width: 14px;
+  height: 14px;
+  color: #6b8c56;
+}
+
+/* Rooms */
+
+.property-details-room-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.property-details-room-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid #eef1ec;
+  font-size: 12px;
+}
+
+.property-details-room-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #33483a;
+  font-weight: 600;
+}
+
+.property-details-capacity-text {
+  color: #78857d;
+}
+
+/* One icon per bed: white = available, grey = booked */
+
+.property-details-beds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.property-details-bed {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+
+.property-details-bed svg {
+  width: 15px;
+  height: 15px;
+}
+
+.property-details-bed-available {
+  border-color: #b9d3a3;
+  color: #4f7a3a;
+  background: #fff;
+}
+
+.property-details-bed-booked {
+  border-color: #dfe4de;
+  color: #8f9a93;
+  background: #e4e8e3;
+}
+
+.property-details-bed-booked svg {
+  fill: currentColor;
+}
+
+.property-details-empty {
+  margin: 0;
+  padding: 12px 14px;
+  color: #8a968e;
+  font-size: 12px;
+}

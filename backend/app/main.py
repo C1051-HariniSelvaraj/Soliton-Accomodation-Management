@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from app.api.createlisting import router as apartment_router
 from app.api.deletelisting import router as delete_apartment_router
 from app.api.getlisting import router as get_apartment_router
+from app.api.identity import router as identity_router
 from app.api.roombookings import router as room_booking_router
 from app.api.updatelisting import router as update_apartment_router
 from app.api.stays import router as admin_stays
@@ -81,6 +82,7 @@ async def handle_unexpected_error(request: Request, error: Exception) -> JSONRes
 
 app.include_router(apartment_router)
 app.include_router(room_booking_router)
+app.include_router(identity_router)
 app.include_router(get_apartment_router)
 app.include_router(update_apartment_router)
 app.include_router(delete_apartment_router)

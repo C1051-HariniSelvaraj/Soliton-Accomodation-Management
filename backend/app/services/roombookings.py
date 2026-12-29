@@ -4,9 +4,9 @@ from uuid import UUID
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from app.models import Apartment, Flat, Room, RoomBooking
+from app.models import Apartment, Flat, Room, RoomBooking, User
 from app.schemas.apartment_availability import ApartmentAvailabilityRead
-from app.schemas.room_booking import RoomBookingCreate
+from app.schemas.room_booking import RoomBookingCreate, SelfBookingCreate
 
 
 class ApartmentNotFoundError(LookupError):
@@ -18,6 +18,18 @@ class RoomNotFoundError(LookupError):
 
 
 class BedUnavailableError(ValueError):
+    pass
+
+
+class GenderUnknownError(ValueError):
+    pass
+
+
+class GenderMismatchError(ValueError):
+    pass
+
+
+class UserProfileIncompleteError(ValueError):
     pass
 
 
@@ -103,40 +115,104 @@ def create_room_booking(
     apartment_id: UUID,
     booking_data: RoomBookingCreate,
 ) -> RoomBooking:
+    return _create_booking(
+        db,
+        apartment_id,
+        room_id=booking_data.room_id,
+        bed_number=booking_data.bed_number,
+        starts_on=booking_data.starts_on,
+        ends_on=booking_data.ends_on,
+        occupant_name=booking_data.occupant_name,
+        gender=booking_data.gender,
+        employee_id=booking_data.employee_id,
+        employee_email=str(booking_data.employee_email),
+    )
+
+
+def create_self_room_booking(
+    db: Session,
+    apartment_id: UUID,
+    booking_data: SelfBookingCreate,
+    user: User,
+) -> RoomBooking:
+    if not user.gender:
+        raise GenderUnknownError
+    if not user.employee_id or not user.employee_id.strip():
+        raise UserProfileIncompleteError
+
+    apartment = db.get(Apartment, apartment_id)
+    if apartment is None:
+        raise ApartmentNotFoundError
+    if user.gender != apartment.gender_policy:
+        raise GenderMismatchError
+
+    return _create_booking(
+        db,
+        apartment_id,
+        room_id=booking_data.room_id,
+        bed_number=booking_data.bed_number,
+        starts_on=booking_data.starts_on,
+        ends_on=booking_data.ends_on,
+        occupant_name=user.full_name,
+        gender=user.gender,
+        employee_id=user.employee_id,
+        employee_email=user.email,
+        user_id=user.id,
+        booked_by=user.id,
+    )
+
+
+def _create_booking(
+    db: Session,
+    apartment_id: UUID,
+    *,
+    room_id: UUID,
+    bed_number: int,
+    starts_on: date,
+    ends_on: date,
+    occupant_name: str,
+    gender: str,
+    employee_id: str,
+    employee_email: str,
+    user_id: UUID | None = None,
+    booked_by: UUID | None = None,
+) -> RoomBooking:
     if db.get(Apartment, apartment_id) is None:
         raise ApartmentNotFoundError
 
     room_statement = (
         select(Room)
         .join(Flat, Room.flat_id == Flat.id)
-        .where(Room.id == booking_data.room_id, Flat.apartment_id == apartment_id)
+        .where(Room.id == room_id, Flat.apartment_id == apartment_id)
         .with_for_update(of=Room)
     )
     room = db.scalar(room_statement)
     if room is None:
         raise RoomNotFoundError
-    if booking_data.bed_number > room.capacity:
+    if bed_number > room.capacity:
         raise BedUnavailableError("The selected bed does not exist in this room.")
 
     conflict_statement = select(RoomBooking.id).where(
         RoomBooking.room_id == room.id,
-        RoomBooking.bed_number == booking_data.bed_number,
+        RoomBooking.bed_number == bed_number,
         RoomBooking.cancelled_at.is_(None),
-        RoomBooking.starts_on < booking_data.ends_on,
-        RoomBooking.ends_on > booking_data.starts_on,
+        RoomBooking.starts_on < ends_on,
+        RoomBooking.ends_on > starts_on,
     )
     if db.scalar(conflict_statement) is not None:
         raise BedUnavailableError("This bed is already booked for the selected dates.")
 
     booking = RoomBooking(
         room_id=room.id,
-        bed_number=booking_data.bed_number,
-        occupant_name=booking_data.occupant_name,
-        gender=booking_data.gender,
-        employee_id=booking_data.employee_id,
-        employee_email=str(booking_data.employee_email),
-        starts_on=booking_data.starts_on,
-        ends_on=booking_data.ends_on,
+        bed_number=bed_number,
+        occupant_name=occupant_name,
+        gender=gender,
+        employee_id=employee_id,
+        employee_email=employee_email,
+        starts_on=starts_on,
+        ends_on=ends_on,
+        user_id=user_id,
+        booked_by=booked_by,
     )
     db.add(booking)
     db.commit()

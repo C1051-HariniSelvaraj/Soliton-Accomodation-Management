@@ -239,95 +239,6 @@
   font-size: 12px;
 }
 
-/* Flats and rooms */
-
-.view-property-flat-list {
-  display: grid;
-  gap: 10px;
-}
-
-.view-property-flat {
-  overflow: hidden;
-  border: 1px solid #e7ebe5;
-  border-radius: 10px;
-}
-
-.view-property-flat-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 11px 14px;
-  background: #f7f9f5;
-}
-
-.view-property-flat-heading h4 {
-  display: inline;
-  margin: 0 8px 0 0;
-  color: #2b3b32;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.view-property-flat-type {
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: #456b37;
-  background: #eaf3df;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.view-property-flat-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  color: #65756a;
-  font-size: 12px;
-}
-
-.view-property-flat-stats span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.view-property-flat-stats svg,
-.view-property-room-name svg {
-  width: 14px;
-  height: 14px;
-  color: #6b8c56;
-}
-
-.view-property-room-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.view-property-room-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 14px;
-  border-top: 1px solid #eef1ec;
-  font-size: 12px;
-}
-
-.view-property-room-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #33483a;
-  font-weight: 600;
-}
-
-.view-property-room-capacity {
-  color: #78857d;
-}
-
 /* Amenities and instructions */
 
 .view-property-amenities {
@@ -355,13 +266,6 @@
   line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-
-.view-property-empty {
-  margin: 0;
-  padding: 12px 14px;
-  color: #8a968e;
-  font-size: 12px;
 }
 
 /* Loading and error */
@@ -437,4 +341,37 @@
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
   }
+}
+
+/* Book button */
+
+.view-property-book {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  color: #1c3323;
+  background: #c4ee89;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.view-property-book:hover {
+  background: #b6e574;
+}
+
+.view-property-book:focus-visible {
+  outline: 3px solid rgb(119 162 89 / 45%);
+  outline-offset: 2px;
+}
+
+.view-property-book svg {
+  width: 15px;
+  height: 15px;
 }

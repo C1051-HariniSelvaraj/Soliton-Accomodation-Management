@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  BedDouble,
   Building2,
+  CalendarPlus,
   CircleAlert,
   ExternalLink,
   LoaderCircle,
   MapPin,
-  UsersRound,
   X,
 } from 'lucide-react'
-import { fetchApartment } from '../../../api/apartments.js'
+import { fetchApartment, fetchRoomBookings } from '../../../api/apartments.js'
+import BookPropertyPanel from './bookpropertypanel/bookpropertypanel.jsx'
+import PropertyDetails from '../../shared/propertydetails.jsx'
 import './viewproperty.css'
 
 // The map is embedded from the address, not from the stored share link.
@@ -24,14 +25,18 @@ function buildMapEmbedUrl(apartment) {
 
 // Read-only property details popup for employees.
 // `apartment` is the list item (shown immediately). The flats and rooms are
-// fetched when the popup opens. `availabilityInfo` is optional and comes from
-// the page's availability lookup for the selected dates.
-function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, onClose }) {
+// fetched when the popup opens, together with the bookings for the chosen
+// dates. `availabilityInfo` is optional and comes from the page's availability
+// lookup for the selected dates.
+function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, userGender, onBooked, onClose }) {
   const dialogRef = useRef(null)
   const [details, setDetails] = useState(null)
+  const [bookings, setBookings] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const [isBookingOpen, setIsBookingOpen] = useState(false)
+  const [bookingsRefresh, setBookingsRefresh] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -54,6 +59,24 @@ function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, onClose }
 
     return () => controller.abort()
   }, [apartment.id, loadAttempt])
+
+  // Which beds are booked for the chosen dates. If this fails, the room list
+  // falls back to showing the capacity as text.
+  useEffect(() => {
+    if (!startsOn || !endsOn) {
+      setBookings(null)
+      return undefined
+    }
+
+    const controller = new AbortController()
+    setBookings(null)
+
+    fetchRoomBookings(apartment.id, startsOn, endsOn, { signal: controller.signal })
+      .then((result) => setBookings(result))
+      .catch(() => setBookings(null))
+
+    return () => controller.abort()
+  }, [apartment.id, startsOn, endsOn, loadAttempt, bookingsRefresh])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -110,6 +133,17 @@ function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, onClose }
             </span>
           </p>
         </div>
+        {details && !loadError && flats.length > 0 && (
+          <button
+            aria-expanded={isBookingOpen}
+            className="view-property-book"
+            onClick={() => setIsBookingOpen(true)}
+            type="button"
+          >
+            <CalendarPlus aria-hidden="true" />
+            Book property
+          </button>
+        )}
         <button
           aria-label="Close property details"
           className="view-property-close"
@@ -203,60 +237,12 @@ function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, onClose }
               </div>
             </div>
 
-            <section aria-labelledby="view-property-flats-heading" className="view-property-section">
-              <h3 id="view-property-flats-heading">Flats and bedrooms</h3>
-              {flats.length === 0 ? (
-                <p className="view-property-empty">
-                  No flat or bedroom details are available for this property.
-                </p>
-              ) : (
-                <div className="view-property-flat-list">
-                  {flats.map((flat) => {
-                    const flatBeds = flat.rooms.reduce((sum, room) => sum + room.capacity, 0)
-
-                    return (
-                      <article className="view-property-flat" key={flat.id}>
-                        <div className="view-property-flat-heading">
-                          <div>
-                            <h4>Flat {flat.flat_number}</h4>
-                            {flat.flat_type && (
-                              <span className="view-property-flat-type">{flat.flat_type}</span>
-                            )}
-                          </div>
-                          <div className="view-property-flat-stats">
-                            <span>
-                              <BedDouble aria-hidden="true" />
-                              {flat.bedrooms} bedroom{flat.bedrooms === 1 ? '' : 's'}
-                            </span>
-                            <span>
-                              <UsersRound aria-hidden="true" />
-                              {flatBeds} bed{flatBeds === 1 ? '' : 's'}
-                            </span>
-                          </div>
-                        </div>
-                        {flat.rooms.length > 0 ? (
-                          <ul className="view-property-room-list">
-                            {flat.rooms.map((room) => (
-                              <li key={room.id}>
-                                <span className="view-property-room-name">
-                                  <BedDouble aria-hidden="true" />
-                                  {room.room_label}
-                                </span>
-                                <span className="view-property-room-capacity">
-                                  {room.capacity} {room.capacity === 1 ? 'person' : 'people'}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="view-property-empty">No bedroom details for this flat.</p>
-                        )}
-                      </article>
-                    )
-                  })}
-                </div>
-              )}
-            </section>
+            <PropertyDetails
+              bookings={bookings}
+              endsOn={endsOn}
+              flats={flats}
+              startsOn={startsOn}
+            />
 
             {amenities.length > 0 && (
               <section aria-labelledby="view-property-amenities-heading" className="view-property-section">
@@ -276,6 +262,21 @@ function ViewProperty({ apartment, availabilityInfo, startsOn, endsOn, onClose }
           </>
         )}
       </div>
+
+      {isBookingOpen && (
+        <BookPropertyPanel
+          apartment={info}
+          endsOn={endsOn}
+          flats={flats}
+          onBooked={() => {
+            setBookingsRefresh((count) => count + 1)
+            onBooked?.()
+          }}
+          onClose={() => setIsBookingOpen(false)}
+          startsOn={startsOn}
+          userGender={userGender}
+        />
+      )}
     </dialog>
   )
 }
