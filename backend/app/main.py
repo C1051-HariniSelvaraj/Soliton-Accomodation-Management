@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
+from app.services.roombookings import AlreadyHasBookingError
 
 from app.api.createlisting import router as apartment_router
 from app.api.deletelisting import router as delete_apartment_router
@@ -79,6 +80,12 @@ async def handle_unexpected_error(request: Request, error: Exception) -> JSONRes
         headers={"X-Request-ID": request_id},
     )
 
+@app.exception_handler(AlreadyHasBookingError)
+async def handle_already_has_booking(request: Request, error: AlreadyHasBookingError) -> JSONResponse:
+    return JSONResponse(
+        status_code=409,
+        content={"detail": str(error), "code": "ALREADY_HAS_BOOKING"},
+    )
 
 app.include_router(apartment_router)
 app.include_router(room_booking_router)

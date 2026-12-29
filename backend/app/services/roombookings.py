@@ -1,8 +1,9 @@
 from datetime import date, datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, select,  func, text
 from sqlalchemy.orm import Session
+
 
 from app.models import Apartment, Flat, Room, RoomBooking, User
 from app.schemas.apartment_availability import ApartmentAvailabilityRead
@@ -34,6 +35,10 @@ class UserProfileIncompleteError(ValueError):
 
 
 class RoomBookingNotFoundError(LookupError):
+    pass
+
+
+class AlreadyHasBookingError(Exception):
     pass
 
 
@@ -161,6 +166,31 @@ def create_self_room_booking(
         booked_by=user.id,
     )
 
+def normalize_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def lock_person(db: Session, email: str) -> None:
+    # Two requests from the same person for different rooms don't share a room
+    # lock, so they would both pass the check below. This lock makes the
+    # person's bookings go through one at a time. It is released on commit.
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+        {"key": f"booking-person:{email}"},
+    )
+
+
+def find_overlapping_booking(db: Session, email: str, starts_on, ends_on) -> RoomBooking | None:
+    return db.scalar(
+        select(RoomBooking)
+        .where(
+            func.lower(RoomBooking.employee_email) == email,
+            RoomBooking.cancelled_at.is_(None),
+            RoomBooking.starts_on < ends_on,   # same half-open rule as the bed check,
+            RoomBooking.ends_on > starts_on,   # so back-to-back stays are allowed
+        )
+        .limit(1)
+    )
 
 def _create_booking(
     db: Session,
@@ -177,6 +207,8 @@ def _create_booking(
     user_id: UUID | None = None,
     booked_by: UUID | None = None,
 ) -> RoomBooking:
+    employee_email = normalize_email(employee_email)  # NEW: stored lowercase from here on
+
     if db.get(Apartment, apartment_id) is None:
         raise ApartmentNotFoundError
 
@@ -191,6 +223,16 @@ def _create_booking(
         raise RoomNotFoundError
     if bed_number > room.capacity:
         raise BedUnavailableError("The selected bed does not exist in this room.")
+
+    # NEW: one booking per person for overlapping dates
+    lock_person(db, employee_email)
+    existing = find_overlapping_booking(db, employee_email, starts_on, ends_on)
+    if existing is not None:
+        raise AlreadyHasBookingError(
+            f"A booking already exists for {employee_email} from "
+            f"{existing.starts_on} to {existing.ends_on}. "
+            "Choose different dates, or cancel the existing booking first."
+        )
 
     conflict_statement = select(RoomBooking.id).where(
         RoomBooking.room_id == room.id,
@@ -242,3 +284,5 @@ def cancel_room_booking(
         booking.cancelled_at = datetime.now(timezone.utc)
         db.commit()
     return True
+
+

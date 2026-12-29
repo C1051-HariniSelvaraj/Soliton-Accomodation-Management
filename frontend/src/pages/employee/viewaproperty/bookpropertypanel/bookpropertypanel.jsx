@@ -21,6 +21,8 @@ function getBookingErrorMessage(error) {
       return 'This bed is already booked for these dates. Please choose another bed or other dates.'
     case 'BOOKED_AT_SAME_TIME':
       return 'Someone else booked this bed at the same moment as you. We have refreshed the availability. Please choose another bed.'
+    case 'ALREADY_HAS_BOOKING':
+      return 'You already have a booking for these dates. Please choose different dates, or cancel your existing booking first.'
     case 'TRY_AGAIN':
       return 'We could not complete your booking this time. Please try again.'
     default:
@@ -128,6 +130,7 @@ function BookPropertyPanel({ apartment, flats, startsOn, endsOn, userGender, onC
         setSelectedBed(null)
         reloadBookings()
       }
+      
     } finally {
       setIsSaving(false)
     }
@@ -287,14 +290,14 @@ function BookPropertyPanel({ apartment, flats, startsOn, endsOn, userGender, onC
                 </>
               )}
             </section>
+          </div>
 
-            {errorMessage && (
+          {errorMessage && (
               <p className="book-panel-error" role="alert">
                 <CircleAlert aria-hidden="true" />
                 {errorMessage}
               </p>
             )}
-          </div>
 
           <footer className="book-panel-footer">
             <div className="book-panel-summary">
