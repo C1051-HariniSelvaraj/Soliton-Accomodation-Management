@@ -1,15 +1,16 @@
 .location-filter {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .location-filter label {
   color: #536258;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
+
 
 .location-filter select {
   min-width: 180px;

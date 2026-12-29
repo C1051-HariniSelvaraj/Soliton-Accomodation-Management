@@ -12,9 +12,12 @@ import { fetchApartmentAvailability, fetchApartments } from '../../api/apartment
 import LocationFilter from '../../components/filters/location-filter/LocationFilter.jsx'
 import Sidebar from '../../components/sidebar/Sidebar.jsx'
 import { useCurrentRole } from '../../shared/hooks/useCurrentRole.jsx'
-import { addOneDay, createInitialBookingDates, formatLocalDate } from '../../shared/utils/bookingDates.js'
+import { createInitialBookingDates } from '../../shared/utils/bookingDates.js'
 import './EmployeeProperties.css'
 import '../../shared/accommodationBrowse.css'
+import ViewProperty from './viewaproperty/viewproperty.jsx'
+import DateRangeFilter from '../../components/filters/date-range-picker/daterangefilter.jsx'
+
 
 function EmployeeProperties() {
   const { role, isSidebarOpen } = useCurrentRole()
@@ -27,6 +30,7 @@ function EmployeeProperties() {
   const [selectedCity, setSelectedCity] = useState('')
   const [searchText, setSearchText] = useState('')
   const [stayDates, setStayDates] = useState(createInitialBookingDates)
+  const [selectedApartment, setSelectedApartment] = useState(null)
   const { startsOn, endsOn } = stayDates
 
   useEffect(() => {
@@ -68,33 +72,6 @@ function EmployeeProperties() {
     return () => controller.abort()
   }, [startsOn, endsOn, availabilityAttempt])
 
-  function handleStartsOnChange(event) {
-    const nextStartsOn = event.target.value
-    if (!nextStartsOn) {
-      return
-    }
-
-    setStayDates((currentDates) => ({
-      startsOn: nextStartsOn,
-      endsOn: currentDates.endsOn <= nextStartsOn
-        ? addOneDay(nextStartsOn)
-        : currentDates.endsOn,
-    }))
-  }
-
-  function handleEndsOnChange(event) {
-    const nextEndsOn = event.target.value
-    if (!nextEndsOn) {
-      return
-    }
-
-    setStayDates((currentDates) => ({
-      ...currentDates,
-      endsOn: nextEndsOn <= currentDates.startsOn
-        ? addOneDay(currentDates.startsOn)
-        : nextEndsOn,
-    }))
-  }
 
   const cities = [...new Set(apartments.map((apartment) => apartment.city))]
     .sort((firstCity, secondCity) => firstCity.localeCompare(secondCity))
@@ -112,7 +89,6 @@ function EmployeeProperties() {
   const availabilityByApartmentId = new Map(
     availability.map((item) => [item.apartment_id, item]),
   )
-  const minCheckInDate = addOneDay(formatLocalDate(new Date()))
 
   if (role !== 'employee' && role !== 'superadmin') {
     return null
@@ -139,26 +115,12 @@ function EmployeeProperties() {
                 onChange={setSelectedCity}
                 selectedCity={selectedCity}
               />
-              <section aria-label="Stay dates" className="book-property-date-range">
-                <label>
-                  <span>Check-in</span>
-                  <input
-                    min={minCheckInDate}
-                    onChange={handleStartsOnChange}
-                    type="date"
-                    value={startsOn}
-                  />
-                </label>
-                <label>
-                  <span>Check-out</span>
-                  <input
-                    min={addOneDay(startsOn)}
-                    onChange={handleEndsOnChange}
-                    type="date"
-                    value={endsOn}
-                  />
-                </label>
-              </section>
+              <DateRangeFilter
+                endsOn={endsOn}
+                idPrefix="employee-property"
+                onChange={setStayDates}
+                startsOn={startsOn}
+              />
               <label className="book-property-search" htmlFor="employee-property-search">
                 <span>Search property name</span>
                 <span className="book-property-search-input">
@@ -252,7 +214,10 @@ function EmployeeProperties() {
                       className={`book-property-card-container${fullyBooked ? ' book-property-card-container-full' : ''}`}
                       key={apartment.id}
                     >
-                      <div className={`book-property-card${fullyBooked ? ' book-property-card-full' : ''}`}>
+                      <button aria-haspopup="dialog" aria-label={`View details for ${apartment.name}`}
+                        className={`book-property-card${fullyBooked ? ' book-property-card-full' : ''}`}
+                        onClick={() => setSelectedApartment(apartment)} type="button"
+                      >
                         <div className="book-property-card-heading">
                           <span className="book-property-card-icon">
                             <Building2 aria-hidden="true" />
@@ -282,7 +247,7 @@ function EmployeeProperties() {
                             ))}
                           </ul>
                         )}
-                      </div>
+                      </button>
                       {apartment.google_maps_link && (
                         <a
                           className="book-property-map-link"
@@ -302,6 +267,14 @@ function EmployeeProperties() {
           </section>
         </div>
       </main>
+      {selectedApartment && ( <ViewProperty
+      apartment={selectedApartment}
+      availabilityInfo={availabilityByApartmentId.get(selectedApartment.id)}
+      endsOn={endsOn}
+      onClose={() => setSelectedApartment(null)}
+      startsOn={startsOn}
+      />
+      )}
     </div>
   )
 }
